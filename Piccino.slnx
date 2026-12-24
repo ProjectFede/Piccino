@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Piccino/Piccino.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Piccino.Tests/Piccino.Tests.csproj" />
+  </Folder>
+</Solution>
