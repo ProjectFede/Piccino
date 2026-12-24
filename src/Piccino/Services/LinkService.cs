@@ -59,6 +59,36 @@ public class LinkService(PiccinoDbContext db)
         return await SaveAsync(link, request) ? link : null;
     }
 
+    public async Task<ClickResult> RegisterClickAsync(string code)
+    {
+        var link = await db.ShortLinks.AsNoTracking().SingleOrDefaultAsync(l => l.Code == code);
+        if (link is null)
+        {
+            return new(ClickOutcome.NotFound);
+        }
+
+        await using var transaction = await db.Database.BeginTransactionAsync();
+        var now = DateTime.UtcNow;
+        var updated = await db.ShortLinks
+            .Where(l => l.Id == link.Id
+                && (l.ExpiresAt == null || l.ExpiresAt > now)
+                && (l.ClickLimit == null || l.ClickCount < l.ClickLimit))
+            .ExecuteUpdateAsync(s => s.SetProperty(l => l.ClickCount, l => l.ClickCount + 1));
+        if (updated == 0)
+        {
+            return new(ClickOutcome.Expired);
+        }
+
+        var today = DateOnly.FromDateTime(DateTime.Now);
+        await db.Database.ExecuteSqlAsync($"""
+            INSERT INTO DailyClicks (ShortLinkId, Date, Count) VALUES ({link.Id}, {today}, 1)
+            ON CONFLICT (ShortLinkId, Date) DO UPDATE SET Count = Count + 1
+            """);
+        await transaction.CommitAsync();
+
+        return new(ClickOutcome.Registered, ToAsciiUrl(link.TargetUrl));
+    }
+
     private IQueryable<ShortLink> LinksWithDetails()
     {
         var firstDay = DateOnly.FromDateTime(DateTime.Now).AddDays(1 - StatisticsDays);
@@ -116,4 +146,10 @@ public class LinkService(PiccinoDbContext db)
 
     private static string EscapeLike(string value) =>
         value.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
+
+    private static string ToAsciiUrl(string url)
+    {
+        var uri = new Uri(url);
+        return new UriBuilder(uri) { Host = uri.IdnHost }.Uri.AbsoluteUri;
+    }
 }
