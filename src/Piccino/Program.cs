@@ -1,26 +1,34 @@
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Piccino.Data;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+var databasePath = builder.Configuration["DatabasePath"] ?? Path.Combine(
+    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Piccino", "piccino.db");
+var connectionString = new SqliteConnectionStringBuilder { DataSource = databasePath }.ToString();
 
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+builder.Services.AddDbContext<PiccinoDbContext>(options => options.UseSqlite(connectionString));
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(databasePath))!);
+using (var scope = app.Services.CreateScope())
+{
+    scope.ServiceProvider.GetRequiredService<PiccinoDbContext>().Database.Migrate();
+}
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
-        app.MapScalarApiReference(options => options
+    app.MapScalarApiReference(options => options
         .DisableDefaultFonts()
         .DisableTelemetry()
         .DisableAgent());
 }
-
-app.UseAuthorization();
 
 app.MapControllers();
 
