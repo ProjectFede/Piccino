@@ -1,6 +1,8 @@
+using System.Text.Json.Serialization;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Piccino.Data;
+using Piccino.Services;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -9,9 +11,11 @@ var databasePath = builder.Configuration["DatabasePath"] ?? Path.Combine(
     Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Piccino", "piccino.db");
 var connectionString = new SqliteConnectionStringBuilder { DataSource = databasePath }.ToString();
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddOpenApi();
 builder.Services.AddDbContext<PiccinoDbContext>(options => options.UseSqlite(connectionString));
+builder.Services.AddScoped<LinkService>();
 
 var app = builder.Build();
 
