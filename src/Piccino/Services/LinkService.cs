@@ -59,6 +59,20 @@ public class LinkService(PiccinoDbContext db)
         return await SaveAsync(link, request) ? link : null;
     }
 
+    public Task<bool> UpdateAsync(ShortLink link, LinkRequest request)
+    {
+        link.Code = request.Code ?? link.Code;
+        return SaveAsync(link, request);
+    }
+
+    public async Task DeleteAsync(ShortLink link)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync();
+        await db.ShortLinks.Where(l => l.Id == link.Id).ExecuteDeleteAsync();
+        await DeleteUnusedTagsAsync();
+        await transaction.CommitAsync();
+    }
+
     public async Task<ClickResult> RegisterClickAsync(string code)
     {
         var link = await db.ShortLinks.AsNoTracking().SingleOrDefaultAsync(l => l.Code == code);

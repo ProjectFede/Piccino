@@ -28,6 +28,31 @@ public class LinksController(LinkService links) : ControllerBase
             : CreatedAtAction(nameof(Get), new { id = link.Id }, LinkResponse.From(link));
     }
 
+    [HttpPut("{id:int}")]
+    public async Task<ActionResult<LinkResponse>> Update(int id, LinkRequest request)
+    {
+        var link = await links.FindAsync(id);
+        if (link is null)
+        {
+            return NotFound();
+        }
+
+        return await links.UpdateAsync(link, request) ? LinkResponse.From(link) : CodeInUse(request.Code);
+    }
+
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var link = await links.FindAsync(id);
+        if (link is null)
+        {
+            return NotFound();
+        }
+
+        await links.DeleteAsync(link);
+        return NoContent();
+    }
+
     private ObjectResult CodeInUse(string? code) => Problem(
         statusCode: StatusCodes.Status409Conflict,
         title: "Nome già in uso",
