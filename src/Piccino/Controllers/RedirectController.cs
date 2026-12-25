@@ -16,12 +16,12 @@ public class RedirectController(LinkService links) : ControllerBase
             ClickOutcome.Registered => Redirect(result.TargetUrl!),
             ClickOutcome.Expired => Problem(
                 statusCode: StatusCodes.Status410Gone,
-                title: "Link scaduto",
-                detail: $"/{code} è scaduto o ha raggiunto il limite di clic."),
+                title: "Link expired",
+                detail: $"/{code} has expired or reached its click limit."),
             _ => Problem(
                 statusCode: StatusCodes.Status404NotFound,
-                title: "Link non trovato",
-                detail: $"/{code} non esiste.")
+                title: "Link not found",
+                detail: $"/{code} does not exist.")
         };
     }
 }

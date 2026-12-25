@@ -11,7 +11,7 @@ public record TagRequest(string? Name, TagColor? Color = null) : IValidatableObj
     {
         if (Name is null || Name.Length > 30)
         {
-            yield return new("Il nome del tag deve avere da 1 a 30 caratteri.", [nameof(Name)]);
+            yield return new("The tag name must have 1 to 30 characters.", [nameof(Name)]);
         }
     }
 }

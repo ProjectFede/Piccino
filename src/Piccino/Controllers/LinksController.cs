@@ -32,8 +32,8 @@ public class LinksController(LinkService links) : ControllerBase
         return svg is null
             ? Problem(
                 statusCode: StatusCodes.Status422UnprocessableEntity,
-                title: "Indirizzo troppo lungo",
-                detail: "L'indirizzo è troppo lungo per un QR code.")
+                title: "Address too long",
+                detail: "The address is too long for a QR code.")
             : Content(svg, "image/svg+xml");
     }
 
@@ -90,15 +90,15 @@ public class LinksController(LinkService links) : ControllerBase
     {
         SaveResult.UnknownTag => Problem(
             statusCode: StatusCodes.Status400BadRequest,
-            title: "Tag inesistente",
-            detail: "Il tag scelto non esiste più. Scegline un altro."),
+            title: "Tag not found",
+            detail: "The selected tag no longer exists. Choose another one."),
         SaveResult.UnknownLink => Problem(
             statusCode: StatusCodes.Status404NotFound,
-            title: "Link inesistente",
-            detail: "Un link selezionato non esiste più, quindi non è cambiato niente. Riprova."),
+            title: "Link not found",
+            detail: "One of the selected links no longer exists, so nothing was changed. Try again."),
         _ => Problem(
             statusCode: StatusCodes.Status409Conflict,
-            title: "Nome già in uso",
-            detail: $"/{code} è già in uso. Scegli un altro nome o modifica il link esistente.")
+            title: "Name already in use",
+            detail: $"/{code} is already in use. Choose another name or edit the existing link.")
     };
 }

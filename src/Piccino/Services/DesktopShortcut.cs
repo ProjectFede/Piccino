@@ -19,7 +19,7 @@ public class DesktopShortcut(IConfiguration configuration, IWebHostEnvironment e
         shortcut.TargetPath = _programPath;
         shortcut.WorkingDirectory = environment.ContentRootPath;
         shortcut.WindowStyle = 7;
-        shortcut.Description = "Apri Piccino";
+        shortcut.Description = "Open Piccino";
         shortcut.Save();
     }
 }
