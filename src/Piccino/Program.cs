@@ -7,6 +7,11 @@ using Piccino.Data;
 using Piccino.Services;
 using Scalar.AspNetCore;
 
+if (Directory.Exists(Path.Combine(AppContext.BaseDirectory, "wwwroot")))
+{
+    Directory.SetCurrentDirectory(AppContext.BaseDirectory);
+}
+
 var builder = WebApplication.CreateBuilder(args);
 
 var databasePath = builder.Configuration["DatabasePath"] ?? Path.Combine(
