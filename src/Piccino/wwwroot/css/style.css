@@ -761,11 +761,12 @@ button.tag[aria-pressed="true"] {
 .chart-empty {
   display: grid;
   place-items: center;
-  height: 100px;
+  padding: 8px;
   border: 2px dashed var(--muted);
   border-radius: 8px;
   font-size: 14px;
 }
+
 .expired .sparkline {
   opacity: 0.45;
 }
@@ -1099,26 +1100,49 @@ dialog h2 {
     padding-block: 14px;
   }
 
-  .plot {
-    height: 64px;
+  .detail {
+    padding-bottom: 16px;
   }
 
-  .chart-head, .setting {
-    margin-top: 10px;
+  .detail-body {
+    padding-top: 14px;
+  }
+
+  .detail-top .code {
+    font-size: 20px;
+  }
+
+  .plot {
+    height: 52px;
+  }
+
+  .chart-head {
+    margin-block: 8px 5px;
+  }
+
+  .setting {
+    margin-top: 8px;
+  }
+
+  .setting div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 10px;
   }
 
   .detail h2 {
-    margin-top: 9px;
+    margin-top: 7px;
   }
 
   .detail-actions {
-    margin-top: 14px;
+    margin-top: 12px;
   }
 }
 
 @media (max-width: 1100px) {
   :root {
-    --side: 340px;
+    --side: 352px;
     --gutter: 24px;
   }
 
@@ -1132,6 +1156,14 @@ dialog h2 {
 
   .search {
     flex: 0 1 var(--side);
+  }
+
+  .detail-actions {
+    gap: 8px;
+  }
+
+  .detail-actions .button {
+    padding: 0 10px;
   }
 }
 
