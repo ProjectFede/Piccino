@@ -14,7 +14,11 @@ public class PiccinoFactory : WebApplicationFactory<Program>
     private readonly string _folder = Directory.CreateTempSubdirectory("piccino-tests-").FullName;
 
     protected override void ConfigureWebHost(IWebHostBuilder builder) =>
-        builder.UseSetting("DatabasePath", Path.Combine(_folder, "test.db"));
+        builder
+            .UseSetting("DatabasePath", Path.Combine(_folder, "test.db"))
+            .UseSetting("DesktopPath", _folder);
+
+    public string ShortcutPath => Path.Combine(_folder, "Piccino.lnk");
 
     public HttpClient CreateApiClient() => CreateClient(new() { AllowAutoRedirect = false });
 
@@ -41,6 +45,8 @@ public abstract class ApiTest : IDisposable
     protected ApiTest() => Client = _factory.CreateApiClient();
 
     protected HttpClient Client { get; }
+
+    protected string ShortcutPath => _factory.ShortcutPath;
 
     protected static LinkRequest Request(
         string? code = null,

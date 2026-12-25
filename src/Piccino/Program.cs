@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Data.Sqlite;
@@ -19,6 +20,7 @@ builder.Services.AddOpenApi();
 builder.Services.AddDbContext<PiccinoDbContext>(options => options.UseSqlite(connectionString));
 builder.Services.AddScoped<LinkService>();
 builder.Services.AddScoped<TagService>();
+builder.Services.AddSingleton<DesktopShortcut>();
 
 var app = builder.Build();
 
@@ -39,4 +41,24 @@ if (app.Environment.IsDevelopment())
 
 app.MapControllers();
 
-app.Run();
+var openBrowser = app.Configuration.GetValue<bool>("OpenBrowser");
+
+try
+{
+    app.Start();
+}
+catch (IOException) when (openBrowser)
+{
+    OpenPage();
+    return;
+}
+
+if (openBrowser)
+{
+    Console.WriteLine("Piccino è acceso. Chiudi questa finestra per spegnerlo.");
+    OpenPage();
+}
+
+app.WaitForShutdown();
+
+void OpenPage() => Process.Start(new ProcessStartInfo(app.Configuration["Urls"]!) { UseShellExecute = true });
