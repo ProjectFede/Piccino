@@ -75,7 +75,13 @@
     <div class="toolbar">
       <div class="filters">
         <div class="box segments" id="status-filter" role="group" aria-label="Stato"></div>
-        <div class="tags" id="tag-filter" role="group" aria-label="Tag"></div>
+        <div class="tag-bar">
+          <div class="tags" id="tag-filter" role="group" aria-label="Tag"></div>
+          <button type="button" class="box button" id="manage-tags">
+            <svg class="icon" aria-hidden="true"><use href="#icon-tag"></use></svg>
+            Gestisci tag
+          </button>
+        </div>
         <button type="button" class="box button" id="sort" aria-haspopup="menu" aria-expanded="false"></button>
         <label class="box input search">
           <svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg>

@@ -47,6 +47,7 @@ let createTagId = null;
 let editTagId = null;
 let openLink = null;
 let confirmDelete = null;
+let useNewTag = null;
 let menuButton = null;
 
 function visibleLinks() {
@@ -67,13 +68,16 @@ function renderFilters() {
     onclick: () => { status = item; render(); }
   }, `${item.label} ${links.filter(item.matches).length}`)));
 
-  byId('tag-filter').replaceChildren(...tags.filter(tag => tag.linkCount > 0).map(tag => element('button', {
+  const tagFilter = byId('tag-filter');
+  const tagScroll = tagFilter.scrollLeft;
+  tagFilter.replaceChildren(...tags.filter(tag => tag.linkCount > 0).map(tag => element('button', {
     type: 'button',
     class: `tag ${tag.color}`,
     'aria-pressed': String(tag.id === tagId),
     'data-key': `tag-${tag.id}`,
     onclick: () => { tagId = tag.id === tagId ? null : tag.id; render(); }
   }, tag.name)));
+  tagFilter.scrollLeft = tagScroll;
 
   const sortName = sort.label.charAt(0).toLowerCase() + sort.label.slice(1);
   byId('sort').replaceChildren(icon('sort'), `Ordina: ${sortName}`, icon('chevron'));
@@ -295,7 +299,8 @@ function openEditDialog(link, focus) {
   fields[focus].focus();
 }
 
-function showTags() {
+function showTags(onCreated = null) {
+  useNewTag = onCreated;
   showError(tagsDialog, null);
   tagForm.reset();
   renderTags();
@@ -462,9 +467,10 @@ tagForm.addEventListener('submit', event => {
     const tag = await api.createTag({ name: name.value, color: color.value });
     tagForm.reset();
     await refresh();
-    if (editDialog.open) {
-      editTagId = tag.id;
-      renderTagPickers();
+    if (useNewTag) {
+      tagsDialog.close();
+      await useNewTag(tag.id);
+      return;
     }
     name.focus();
   });
@@ -486,7 +492,7 @@ byId('bulk-all').addEventListener('click', () => {
 });
 
 byId('bulk-tag').addEventListener('click', event =>
-  showMenu(event.currentTarget, tagItems(tags, undefined, changeCheckedTag, showTags)));
+  showMenu(event.currentTarget, tagItems(tags, undefined, changeCheckedTag, () => showTags(changeCheckedTag))));
 
 byId('bulk-delete').addEventListener('click', showBulkDelete);
 
@@ -495,15 +501,31 @@ byId('bulk-cancel').addEventListener('click', () => {
   render();
 });
 
-byId('create-tag').addEventListener('click', event => showMenu(event.currentTarget, tagItems(tags, createTagId, id => {
+function chooseCreateTag(id) {
   createTagId = id;
   renderTagPickers();
-}, showTags)));
+}
 
-byId('edit-tag').addEventListener('click', event => showMenu(event.currentTarget, tagItems(tags, editTagId, id => {
+function chooseEditTag(id) {
   editTagId = id;
   renderTagPickers();
-}, showTags)));
+}
+
+byId('create-tag').addEventListener('click', event =>
+  showMenu(event.currentTarget, tagItems(tags, createTagId, chooseCreateTag, () => showTags(chooseCreateTag))));
+
+byId('edit-tag').addEventListener('click', event =>
+  showMenu(event.currentTarget, tagItems(tags, editTagId, chooseEditTag, () => showTags(chooseEditTag))));
+
+byId('manage-tags').addEventListener('click', () => showTags());
+
+byId('tag-filter').addEventListener('wheel', event => {
+  const row = event.currentTarget;
+  if (event.deltaY && row.scrollWidth > row.clientWidth) {
+    event.preventDefault();
+    row.scrollLeft += event.deltaY;
+  }
+}, { passive: false });
 
 byId('sort').addEventListener('click', event => showMenu(event.currentTarget, sorts.map(item => ({
   label: item.label,
