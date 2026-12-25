@@ -19,6 +19,24 @@ public class LinksController(LinkService links) : ControllerBase
         return link is null ? NotFound() : LinkResponse.From(link);
     }
 
+    [HttpGet("{id:int}/qr")]
+    public async Task<IActionResult> GetQrCode(int id)
+    {
+        var link = await links.FindAsync(id);
+        if (link is null)
+        {
+            return NotFound();
+        }
+
+        var svg = LinkService.CreateQrCode(link);
+        return svg is null
+            ? Problem(
+                statusCode: StatusCodes.Status422UnprocessableEntity,
+                title: "Indirizzo troppo lungo",
+                detail: "L'indirizzo è troppo lungo per un QR code.")
+            : Content(svg, "image/svg+xml");
+    }
+
     [HttpPost]
     public async Task<ActionResult<LinkResponse>> Create(LinkRequest request)
     {

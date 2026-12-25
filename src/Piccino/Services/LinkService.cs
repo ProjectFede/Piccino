@@ -3,6 +3,8 @@ using Microsoft.EntityFrameworkCore;
 using Piccino.Contracts;
 using Piccino.Data;
 using Piccino.Models;
+using QRCoder;
+using QRCoder.Exceptions;
 
 namespace Piccino.Services;
 
@@ -91,6 +93,20 @@ public class LinkService(PiccinoDbContext db)
         await transaction.CommitAsync();
 
         return new(ClickOutcome.Registered, ToAsciiUrl(link.TargetUrl));
+    }
+
+    public static string? CreateQrCode(ShortLink link)
+    {
+        try
+        {
+            using var data = QRCodeGenerator.GenerateQrCode(ToAsciiUrl(link.TargetUrl), QRCodeGenerator.ECCLevel.L);
+            using var svg = new SvgQRCode(data);
+            return svg.GetGraphic(4, "#000000", "#ffffff", sizingMode: SvgQRCode.SizingMode.ViewBoxAttribute);
+        }
+        catch (DataTooLongException)
+        {
+            return null;
+        }
     }
 
     private IQueryable<ShortLink> LinksWithDetails()
