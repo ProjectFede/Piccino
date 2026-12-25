@@ -441,6 +441,7 @@ button.tag[aria-pressed="true"] {
   display: grid;
   gap: 10px;
   max-height: 45vh;
+  margin: -5px -10px -10px -5px;
   overflow: auto;
   padding: 5px 10px 10px 5px;
   list-style: none;
@@ -948,6 +949,19 @@ dialog::backdrop {
 
 dialog h2 {
   font-size: 20px;
+}
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.close {
+  flex: none;
+  width: 38px;
+  padding: 0;
 }
 
 #edit-form {
