@@ -33,6 +33,15 @@ Puoi anche:
 
 ## Avvio
 
+### App per Windows
+
+1. Scarica lo zip dall'[ultima release](https://github.com/ProjectFede/Piccino/releases/latest) ed estrailo.
+2. Apri `Piccino.exe`: la pagina si apre nel browser. Non serve installare .NET.
+
+Per spegnerlo chiudi la finestra di Piccino. L'app non è firmata, quindi la prima volta Windows può mostrare un avviso.
+
+### Dal codice
+
 Serve [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
 
 1. Scarica il progetto:
