@@ -154,6 +154,7 @@ function render() {
     ? 'Non hai ancora nessun link. Crea il primo qui sopra.'
     : 'Nessun link corrisponde alla ricerca.';
 
+  const detailScroll = detail.querySelector('.detail-body')?.scrollTop ?? 0;
   detail.hidden = !selected;
   detail.replaceChildren(...(selected ? linkDetail(selected, {
     onCopy: () => copy(selected),
@@ -163,6 +164,9 @@ function render() {
     onToggleLimit: () => toggle(selected, 'clickLimit', 'Limite di clic rimosso'),
     onToggleExpiry: () => toggle(selected, 'expiresAt', 'Scadenza rimossa')
   }) : []));
+  if (selected) {
+    detail.querySelector('.detail-body').scrollTop = detailScroll;
+  }
 
   restoreFocus(focusedKey);
 }

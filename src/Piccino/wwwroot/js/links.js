@@ -190,7 +190,7 @@ export function linkDetail(link, { onCopy, onEdit, onQr, onDelete, onToggleLimit
     progress = element('div', { class: 'progress', 'aria-hidden': 'true' }, bar);
   }
 
-  return [
+  const body = [
     element('div', { class: 'detail-top' }, codeLink(link, true), tagPill(link)),
     link.isActive ? null : element('p', { class: 'notice' }, icon('alert'), element('span', {},
       isPastExpiry(link)
@@ -207,7 +207,11 @@ export function linkDetail(link, { onCopy, onEdit, onQr, onDelete, onToggleLimit
       progress),
     setting('Scadenza',
       hasExpiry ? expiry : 'Non scade',
-      hasExpiry, onToggleExpiry, 'toggle-expiry'),
+      hasExpiry, onToggleExpiry, 'toggle-expiry')
+  ].filter(Boolean);
+
+  return [
+    element('div', { class: 'detail-body' }, ...body),
     element('div', { class: 'detail-actions' },
       element('button', { type: 'button', class: 'box button accent', 'data-key': 'copy', onclick: onCopy }, icon('copy'), 'Copia'),
       element('button', { type: 'button', class: 'box button', 'data-key': 'edit', onclick: onEdit }, icon('edit'), 'Modifica'),
@@ -217,5 +221,5 @@ export function linkDetail(link, { onCopy, onEdit, onQr, onDelete, onToggleLimit
       element('button', {
         type: 'button', class: 'box button delete', 'aria-label': 'Elimina', title: 'Elimina', 'data-key': 'delete', onclick: onDelete
       }, icon('delete')))
-  ].filter(Boolean);
+  ];
 }
