@@ -7,16 +7,15 @@ public partial record LinkRequest(
     string? TargetUrl,
     string? Code,
     string? Title,
-    string? Tag,
+    int? TagId,
     DateTime? ExpiresAt,
     int? ClickLimit) : IValidatableObject
 {
-    private static readonly string[] ReservedCodes = ["api", "openapi", "scalar"];
+    public static readonly string[] ReservedCodes = ["api", "openapi", "scalar"];
 
     public string? TargetUrl { get; init; } = Clean(TargetUrl);
     public string? Code { get; init; } = Clean(Code);
     public string? Title { get; init; } = Clean(Title);
-    public string? Tag { get; init; } = Clean(Tag);
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
@@ -39,11 +38,6 @@ public partial record LinkRequest(
         if (Title?.Length > 200)
         {
             yield return new("Il titolo può avere al massimo 200 caratteri.", [nameof(Title)]);
-        }
-
-        if (Tag?.Length > 30)
-        {
-            yield return new("Il tag può avere al massimo 30 caratteri.", [nameof(Tag)]);
         }
 
         if (ClickLimit < 1)

@@ -1,8 +1,11 @@
 using System.Net.Http.Json;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
 using Piccino.Contracts;
+using Piccino.Models;
 
 namespace Piccino.Tests;
 
@@ -11,7 +14,11 @@ public class PiccinoFactory : WebApplicationFactory<Program>
     private readonly string _folder = Directory.CreateTempSubdirectory("piccino-tests-").FullName;
 
     protected override void ConfigureWebHost(IWebHostBuilder builder) =>
-        builder.UseSetting("DatabasePath", Path.Combine(_folder, "test.db"));
+        builder
+            .UseSetting("DatabasePath", Path.Combine(_folder, "test.db"))
+            .UseSetting("DesktopPath", _folder);
+
+    public string ShortcutPath => Path.Combine(_folder, "Piccino.lnk");
 
     public HttpClient CreateApiClient() => CreateClient(new() { AllowAutoRedirect = false });
 
@@ -28,35 +35,49 @@ public class PiccinoFactory : WebApplicationFactory<Program>
 
 public abstract class ApiTest : IDisposable
 {
+    protected static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
+    {
+        Converters = { new JsonStringEnumConverter() }
+    };
+
     private readonly PiccinoFactory _factory = new();
 
     protected ApiTest() => Client = _factory.CreateApiClient();
 
     protected HttpClient Client { get; }
 
+    protected string ShortcutPath => _factory.ShortcutPath;
+
     protected static LinkRequest Request(
         string? code = null,
         string? url = "https://example.com",
         string? title = null,
-        string? tag = null,
+        int? tagId = null,
         DateTime? expiresAt = null,
-        int? clickLimit = null) => new(url, code, title, tag, expiresAt, clickLimit);
+        int? clickLimit = null) => new(url, code, title, tagId, expiresAt, clickLimit);
 
     protected Task<HttpResponseMessage> PostAsync(LinkRequest request) =>
-        Client.PostAsJsonAsync("/api/links", request);
+        Client.PostAsJsonAsync("/api/links", request, Json);
 
     protected async Task<LinkResponse> CreateAsync(LinkRequest request)
     {
         var response = await PostAsync(request);
         response.EnsureSuccessStatusCode();
-        return (await response.Content.ReadFromJsonAsync<LinkResponse>())!;
+        return (await response.Content.ReadFromJsonAsync<LinkResponse>(Json))!;
+    }
+
+    protected async Task<int> CreateTagAsync(string name, TagColor? color = null)
+    {
+        var response = await Client.PostAsJsonAsync("/api/tags", new TagRequest(name, color), Json);
+        response.EnsureSuccessStatusCode();
+        return (await response.Content.ReadFromJsonAsync<TagResponse>(Json))!.Id;
     }
 
     protected async Task<LinkResponse> GetAsync(int id) =>
-        (await Client.GetFromJsonAsync<LinkResponse>($"/api/links/{id}"))!;
+        (await Client.GetFromJsonAsync<LinkResponse>($"/api/links/{id}", Json))!;
 
     protected async Task<string[]> GetCodesAsync(string query = "") =>
-        [.. (await Client.GetFromJsonAsync<LinkResponse[]>($"/api/links{query}"))!.Select(l => l.Code)];
+        [.. (await Client.GetFromJsonAsync<LinkResponse[]>($"/api/links{query}", Json))!.Select(l => l.Code)];
 
     public void Dispose()
     {
