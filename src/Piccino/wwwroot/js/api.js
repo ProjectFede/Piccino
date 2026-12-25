@@ -7,13 +7,13 @@ async function send(path, method = 'GET', body = null) {
       headers: body ? { 'Content-Type': 'application/json' } : {}
     });
   } catch {
-    throw new Error('Piccino non risponde. Controlla che sia avviato.');
+    throw new Error('Piccino is not responding. Check that it is running.');
   }
 
   if (!response.ok) {
     const problem = await response.json().catch(() => ({}));
     const messages = Object.values(problem.errors ?? {}).flat();
-    throw new Error(messages.join(' ') || problem.detail || 'Qualcosa è andato storto. Riprova.');
+    throw new Error(messages.join(' ') || problem.detail || 'Something went wrong. Try again.');
   }
 
   return response;
