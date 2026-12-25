@@ -118,13 +118,21 @@ function tagPill(link) {
   return link.tag && element('span', { class: `tag ${link.tag.color}` }, link.tag.name);
 }
 
-export function linkRow(link, { selected, scale, onSelect, onMenu }) {
+export function linkRow(link, { selected, checked, scale, onSelect, onCheck, onMenu }) {
   const { title, url } = names(link);
   const reason = isPastExpiry(link)
     ? `scadenza ${dayFormat.format(new Date(link.expiresAt))}`
     : `${link.clickCount} clic su ${link.clickLimit}`;
 
   return element('li', { class: `box link${selected ? ' selected' : ''}${link.isActive ? '' : ' expired'}` },
+    element('input', {
+      type: 'checkbox',
+      class: 'check',
+      checked,
+      'aria-label': `Seleziona /${link.code}`,
+      'data-key': `check-${link.id}`,
+      onchange: event => onCheck(event.currentTarget.checked)
+    }),
     element('div', { class: 'link-code' }, codeLink(link, selected)),
     element('button', {
       type: 'button',

@@ -38,6 +38,7 @@ const sorts = [
 let links = [];
 let tags = [];
 let selectedId = null;
+const checkedIds = new Set();
 let status = statuses[0];
 let tagId = null;
 let search = '';
@@ -76,6 +77,17 @@ function renderFilters() {
 
   const sortName = sort.label.charAt(0).toLowerCase() + sort.label.slice(1);
   byId('sort').replaceChildren(icon('sort'), `Ordina: ${sortName}`, icon('chevron'));
+}
+
+function renderBulk(visible) {
+  for (const id of checkedIds) {
+    if (!visible.some(link => link.id === id)) {
+      checkedIds.delete(id);
+    }
+  }
+
+  byId('bulk').hidden = checkedIds.size === 0;
+  byId('bulk-count').textContent = checkedIds.size === 1 ? '1 selezionato' : `${checkedIds.size} selezionati`;
 }
 
 function renderTagPickers() {
@@ -118,11 +130,21 @@ function render() {
   const scale = sparklineScale(links);
 
   renderFilters();
+  renderBulk(visible);
 
   byId('links').replaceChildren(...visible.map(link => linkRow(link, {
     selected: link === selected,
+    checked: checkedIds.has(link.id),
     scale,
     onSelect: () => select(link),
+    onCheck: checked => {
+      if (checked) {
+        checkedIds.add(link.id);
+      } else {
+        checkedIds.delete(link.id);
+      }
+      render();
+    },
     onMenu: button => showMenu(button, linkActions(link))
   })));
 
@@ -309,6 +331,39 @@ function showDelete(link) {
   });
 }
 
+async function runBulk(action, message) {
+  try {
+    await action();
+    checkedIds.clear();
+    await refresh();
+    showToast(message);
+  } catch (error) {
+    await refresh();
+    showToast(error.message, true);
+  }
+}
+
+function showBulkDelete() {
+  const ids = [...checkedIds];
+  const one = ids.length === 1;
+  askDelete({
+    title: `Eliminare ${ids.length} link?`,
+    text: one
+      ? 'Il link e i suoi clic verranno eliminati per sempre.'
+      : 'I link e i loro clic verranno eliminati per sempre.',
+    button: `Elimina ${ids.length} link`,
+    run: () => {
+      deleteDialog.close();
+      return runBulk(() => api.deleteLinks(ids), `${ids.length} link ${one ? 'eliminato' : 'eliminati'}`);
+    }
+  });
+}
+
+function changeCheckedTag(id) {
+  const ids = [...checkedIds];
+  return runBulk(() => api.changeTag(ids, id), `Tag cambiato a ${ids.length} link`);
+}
+
 async function toggle(link, field, message) {
   if (link[field] === null) {
     showEdit(link, field);
@@ -408,6 +463,21 @@ byId('reset-filters').addEventListener('click', () => {
   resetFilters();
   render();
   document.querySelector('.link-info').focus({ preventScroll: true });
+});
+
+byId('bulk-all').addEventListener('click', () => {
+  visibleLinks().forEach(link => checkedIds.add(link.id));
+  render();
+});
+
+byId('bulk-tag').addEventListener('click', event =>
+  showMenu(event.currentTarget, tagItems(tags, undefined, changeCheckedTag, showTags)));
+
+byId('bulk-delete').addEventListener('click', showBulkDelete);
+
+byId('bulk-cancel').addEventListener('click', () => {
+  checkedIds.clear();
+  render();
 });
 
 byId('create-tag').addEventListener('click', event => showMenu(event.currentTarget, tagItems(tags, createTagId, id => {
