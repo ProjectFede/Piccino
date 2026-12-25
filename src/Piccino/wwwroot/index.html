@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Piccino</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/theme.js"></script>
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body>
+  <svg hidden>
+    <symbol id="icon-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></symbol>
+    <symbol id="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+    <symbol id="icon-more" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></symbol>
+    <symbol id="icon-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
+    <symbol id="icon-edit" viewBox="0 0 24 24"><path d="m4 20 1-5L16 4l4 4L9 19l-5 1Z"/></symbol>
+    <symbol id="icon-delete" viewBox="0 0 24 24"><path d="M4 6h16M9 6V4h6v2M6 6l1 15h10l1-15M10 11v6M14 11v6"/></symbol>
+    <symbol id="icon-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3ZM12 10v4M12 17h.01"/></symbol>
+    <symbol id="icon-qr" viewBox="0 0 24 24"><path d="M4 4h6v6H4ZM14 4h6v6h-6ZM4 14h6v6H4ZM14 14h2v2h-2ZM18 14h2M14 20h2M20 18v2h-1"/></symbol>
+    <symbol id="icon-desktop" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/></symbol>
+    <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="icon-sort" viewBox="0 0 24 24"><path d="m21 16-4 4-4-4M17 20V4M3 8l4-4 4 4M7 4v16"/></symbol>
+    <symbol id="icon-select" viewBox="0 0 24 24"><path d="M13 5h8M13 12h8M13 19h8M3 17l2 2 4-4M3 7l2 2 4-4"/></symbol>
+    <symbol id="icon-tag" viewBox="0 0 24 24"><path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4ZM7.5 7.5h.01"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="icon-bookmark" viewBox="0 0 24 24"><path d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.5.9L13 18.3a2 2 0 0 0-2 0l-4.5 2.6A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2Z"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
+  </svg>
+
+  <div class="page">
+    <header class="top">
+      <h1><span class="logo box" aria-hidden="true">/</span>Piccino</h1>
+      <div class="top-actions">
+        <button type="button" class="box button" id="show-bookmark">
+          <svg class="icon" aria-hidden="true"><use href="#icon-bookmark"></use></svg>
+          Salva in Piccino
+        </button>
+        <button type="button" class="box button" id="add-shortcut" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#icon-desktop"></use></svg>
+          Aggiungi al desktop
+        </button>
+        <button type="button" class="box button" id="theme-toggle"></button>
+      </div>
+    </header>
+
+    <form class="create" id="create-form" novalidate>
+      <div class="field">
+        <label for="create-url">Indirizzo da aprire</label>
+        <input class="box input" id="create-url" name="targetUrl" type="url" autocomplete="off" placeholder="https://">
+      </div>
+      <div class="field">
+        <label for="create-code">Nome breve</label>
+        <label class="box input prefixed" for="create-code">
+          <span class="host" aria-hidden="true"></span>
+          <input id="create-code" name="code" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="30">
+        </label>
+      </div>
+      <div class="field">
+        <span class="label" id="create-tag-label">Tag</span>
+        <button type="button" class="box input picker" id="create-tag" aria-labelledby="create-tag-label create-tag" aria-haspopup="menu" aria-expanded="false"></button>
+      </div>
+      <button class="box button dark" type="submit">
+        <svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>
+        Crea link
+      </button>
+      <p class="hint">Se lasci vuoto il nome breve si usa quello del sito, e puoi cambiarlo quando vuoi.</p>
+      <p class="error box" role="alert" hidden></p>
+    </form>
+
+    <div class="toolbar">
+      <div class="filters">
+        <div class="box segments" id="status-filter" role="group" aria-label="Stato"></div>
+        <div class="tags" id="tag-filter" role="group" aria-label="Tag"></div>
+        <button type="button" class="box button" id="sort" aria-haspopup="menu" aria-expanded="false"></button>
+        <label class="box input search">
+          <svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg>
+          <input id="search" type="search" placeholder="Cerca un link" aria-label="Cerca un link">
+        </label>
+      </div>
+      <div class="bulk" id="bulk" role="group" aria-label="Link selezionati" hidden>
+        <strong id="bulk-count" role="status"></strong>
+        <button type="button" class="box button" id="bulk-all">
+          <svg class="icon" aria-hidden="true"><use href="#icon-select"></use></svg>
+          Seleziona tutti
+        </button>
+        <button type="button" class="box button" id="bulk-tag" aria-haspopup="menu" aria-expanded="false">
+          <svg class="icon" aria-hidden="true"><use href="#icon-tag"></use></svg>
+          Cambia tag
+        </button>
+        <button type="button" class="box button delete" id="bulk-delete">
+          <svg class="icon" aria-hidden="true"><use href="#icon-delete"></use></svg>
+          Elimina
+        </button>
+        <button type="button" class="box button" id="bulk-cancel">
+          <svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg>
+          Annulla
+        </button>
+      </div>
+    </div>
+
+    <main class="content">
+      <div class="list">
+        <ul class="links" id="links"></ul>
+        <div class="box empty" id="empty" hidden>
+          <p id="empty-text"></p>
+          <button type="button" class="box button accent" id="reset-filters">Azzera filtri</button>
+        </div>
+      </div>
+      <div class="side">
+        <aside class="box detail" id="detail" aria-label="Dettagli del link" hidden></aside>
+      </div>
+    </main>
+  </div>
+
+  <div class="menu" id="menu" role="menu" popover></div>
+
+  <dialog class="box" id="edit-dialog" aria-labelledby="edit-title">
+    <form id="edit-form" novalidate>
+      <h2 id="edit-title"></h2>
+      <div class="field">
+        <label for="edit-url">Indirizzo da aprire</label>
+        <input class="box input" id="edit-url" name="targetUrl" type="url" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="edit-code">Nome breve</label>
+        <label class="box input prefixed" for="edit-code">
+          <span class="host" aria-hidden="true"></span>
+          <input id="edit-code" name="code" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="30">
+        </label>
+      </div>
+      <div class="field">
+        <label for="edit-name">Titolo</label>
+        <input class="box input" id="edit-name" name="title" autocomplete="off" maxlength="200">
+      </div>
+      <div class="field">
+        <span class="label" id="edit-tag-label">Tag</span>
+        <button type="button" class="box input picker" id="edit-tag" aria-labelledby="edit-tag-label edit-tag" aria-haspopup="menu" aria-expanded="false"></button>
+      </div>
+      <div class="field half">
+        <label for="edit-limit">Limite di clic</label>
+        <input class="box input" id="edit-limit" name="clickLimit" type="number" min="1" step="1" placeholder="Nessun limite">
+      </div>
+      <div class="field half">
+        <label for="edit-expiry">Scadenza</label>
+        <input class="box input" id="edit-expiry" name="expiresAt" type="datetime-local">
+      </div>
+      <p class="error box" role="alert" hidden></p>
+      <div class="actions">
+        <button type="button" class="box button" data-close>Annulla</button>
+        <button type="submit" class="box button accent" id="edit-submit"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="box" id="tags-dialog" aria-labelledby="tags-title">
+    <h2 id="tags-title">I tuoi tag</h2>
+    <p>Nome e colore cambiano in tutti i link che usano il tag. Se lo elimini, i link restano.</p>
+    <ul class="tag-list" id="tag-list"></ul>
+    <p class="muted" id="no-tags" hidden>Non hai ancora nessun tag.</p>
+    <form id="tag-form" novalidate>
+      <input class="box input" name="name" maxlength="30" autocomplete="off" placeholder="Nuovo tag" aria-label="Nome del nuovo tag">
+      <div id="new-tag-color"></div>
+      <button type="submit" class="box button accent">
+        <svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>
+        Aggiungi
+      </button>
+    </form>
+    <p class="error box" role="alert" hidden></p>
+    <div class="actions">
+      <button type="button" class="box button" data-close>Chiudi</button>
+    </div>
+  </dialog>
+
+  <dialog class="box" id="bookmark-dialog" aria-labelledby="bookmark-title">
+    <h2 id="bookmark-title">Salva in Piccino</h2>
+    <p>Un pulsante per il browser: crea un link breve dalla pagina che stai guardando, senza copiare l'indirizzo.</p>
+    <ol class="steps">
+      <li>Mostra la barra dei preferiti con <strong>Ctrl + Maiusc + B</strong>.</li>
+      <li>
+        Trascina questo pulsante sulla barra:
+        <a class="box button accent" id="save-bookmark" href="#"><svg class="icon" aria-hidden="true"><use href="#icon-bookmark"></use></svg>Salva in Piccino</a>
+      </li>
+      <li>Apri un sito e premilo dalla barra: Piccino si apre con indirizzo e titolo già scritti.</li>
+    </ol>
+    <div class="actions">
+      <button type="button" class="box button" data-close>Chiudi</button>
+    </div>
+  </dialog>
+
+  <dialog class="box" id="qr-dialog" aria-labelledby="qr-title">
+    <h2 id="qr-title"></h2>
+    <img id="qr-image" alt="">
+    <p>Inquadralo con il telefono per aprire l'indirizzo originale.</p>
+    <p class="error box" role="alert" hidden></p>
+    <div class="actions">
+      <button type="button" class="box button" data-close>Chiudi</button>
+    </div>
+  </dialog>
+
+  <dialog class="box" id="delete-dialog" aria-labelledby="delete-title">
+    <h2 id="delete-title"></h2>
+    <p class="muted" id="delete-text"></p>
+    <p class="error box" role="alert" hidden></p>
+    <div class="actions">
+      <button type="button" class="box button" data-close>Annulla</button>
+      <button type="button" class="box button danger" id="delete-confirm">Elimina</button>
+    </div>
+  </dialog>
+
+  <div class="toast box" id="toast" role="status" hidden></div>
+</body>
+</html>

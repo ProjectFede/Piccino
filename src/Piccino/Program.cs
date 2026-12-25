@@ -39,6 +39,8 @@ if (app.Environment.IsDevelopment())
         .DisableAgent());
 }
 
+app.UseDefaultFiles();
+app.UseStaticFiles();
 app.MapControllers();
 
 var openBrowser = app.Configuration.GetValue<bool>("OpenBrowser");
