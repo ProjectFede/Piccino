@@ -1,0 +1,73 @@
+# Piccino
+
+Un gestore personale di link brevi che gira solo sul tuo computer.
+Scrivi `localhost:5211/gh` e si apre il tuo GitHub.
+
+![Creazione di un link, QR code, filtro per tag e tema scuro](assets/piccino.gif)
+
+## Avvio
+
+Serve [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
+
+1. Scarica il progetto:
+
+   ```powershell
+   git clone https://github.com/ProjectFede/Piccino.git
+   cd Piccino
+   ```
+
+2. Avvialo:
+
+   ```powershell
+   dotnet run --project src/Piccino
+   ```
+
+3. Apri [localhost:5211](http://localhost:5211).
+
+Per spegnerlo premi `Ctrl+C` nel terminale. Il database si crea da solo al primo avvio.
+
+## Cosa fa
+
+- **Nomi brevi** scelti da te o ricavati dal sito: `github.com` diventa `/github`.
+- **Statistiche** con i clic degli ultimi 30 giorni.
+- **Scadenza e limite di clic**, da attivare solo sui link che vuoi.
+- **Tag colorati**, ricerca, filtri e ordinamento.
+- **Selezione multipla** per eliminare più link o cambiarne il tag insieme.
+- **QR code** con l'indirizzo originale, da leggere con il telefono.
+- **Pulsante per i preferiti** che salva la pagina che stai guardando.
+- **Icona sul desktop** (solo Windows).
+- **Tema chiaro e scuro**, con una pagina che si adatta alla finestra.
+
+## Scelte tecniche
+
+ASP.NET Core con controller, Entity Framework Core con SQLite, xUnit. Il frontend è in HTML, CSS e JavaScript, senza framework e senza passaggi di build.
+
+- **Clic contati nel database.** Contatore e limite si controllano con un solo aggiornamento atomico: due clic nello stesso istante non si perdono e il limite non si supera.
+- **Nomi unici garantiti dal database.** Un indice unico, che non distingue maiuscole e minuscole, blocca i doppioni anche quando due richieste arrivano insieme.
+- **Redirect 302 senza cache.** Ogni apertura passa da Piccino, quindi viene contata. Un link inesistente risponde 404, uno scaduto 410.
+- **Operazioni multiple tutto o niente.** Se uno dei link selezionati non esiste più, non cambia nulla.
+- **Solo indirizzi `http` e `https`.** I dati inseriti non diventano mai HTML nella pagina.
+- **Test su SQLite vero**, non su un database simulato, comprese le richieste contemporanee.
+
+## Dati e privacy
+
+Piccino risponde solo su `localhost` e non usa servizi esterni, account o tracciamento. Su Windows i link sono in `%LOCALAPPDATA%\Piccino\piccino.db`: per fare un backup, spegni Piccino e copia quel file.
+
+## Sviluppo
+
+```powershell
+dotnet build
+dotnet test
+```
+
+Con l'app avviata, l'API si può provare su [localhost:5211/scalar](http://localhost:5211/scalar).
+
+```text
+src/Piccino           applicazione e API
+src/Piccino/wwwroot   pagina web
+tests/Piccino.Tests   test
+```
+
+## Licenza
+
+[MIT](LICENSE). Il font [Space Grotesk](https://github.com/floriankarsten/space-grotesk) è distribuito con licenza [SIL Open Font License](src/Piccino/wwwroot/fonts/OFL.txt).
