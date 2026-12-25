@@ -75,7 +75,13 @@
     <div class="toolbar">
       <div class="filters">
         <div class="box segments" id="status-filter" role="group" aria-label="Stato"></div>
-        <div class="tags" id="tag-filter" role="group" aria-label="Tag"></div>
+        <div class="tag-bar">
+          <div class="tags" id="tag-filter" role="group" aria-label="Tag"></div>
+          <button type="button" class="box button" id="manage-tags">
+            <svg class="icon" aria-hidden="true"><use href="#icon-tag"></use></svg>
+            Gestisci tag
+          </button>
+        </div>
         <button type="button" class="box button" id="sort" aria-haspopup="menu" aria-expanded="false"></button>
         <label class="box input search">
           <svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg>
@@ -158,7 +164,12 @@
   </dialog>
 
   <dialog class="box" id="tags-dialog" aria-labelledby="tags-title">
-    <h2 id="tags-title">I tuoi tag</h2>
+    <div class="dialog-head">
+      <h2 id="tags-title">I tuoi tag</h2>
+      <button type="button" class="box button close" data-close aria-label="Chiudi" title="Chiudi">
+        <svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg>
+      </button>
+    </div>
     <p>Nome e colore cambiano in tutti i link che usano il tag. Se lo elimini, i link restano.</p>
     <ul class="tag-list" id="tag-list"></ul>
     <p class="muted" id="no-tags" hidden>Non hai ancora nessun tag.</p>
@@ -171,13 +182,15 @@
       </button>
     </form>
     <p class="error box" role="alert" hidden></p>
-    <div class="actions">
-      <button type="button" class="box button" data-close>Chiudi</button>
-    </div>
   </dialog>
 
   <dialog class="box" id="bookmark-dialog" aria-labelledby="bookmark-title">
-    <h2 id="bookmark-title">Salva in Piccino</h2>
+    <div class="dialog-head">
+      <h2 id="bookmark-title">Salva in Piccino</h2>
+      <button type="button" class="box button close" data-close aria-label="Chiudi" title="Chiudi">
+        <svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg>
+      </button>
+    </div>
     <p>Un pulsante per il browser: crea un link breve dalla pagina che stai guardando, senza copiare l'indirizzo.</p>
     <ol class="steps">
       <li>Mostra la barra dei preferiti con <strong>Ctrl + Maiusc + B</strong>.</li>
@@ -187,19 +200,19 @@
       </li>
       <li>Apri un sito e premilo dalla barra: Piccino si apre con indirizzo e titolo già scritti.</li>
     </ol>
-    <div class="actions">
-      <button type="button" class="box button" data-close>Chiudi</button>
-    </div>
+    <p class="error box" role="alert" hidden></p>
   </dialog>
 
   <dialog class="box" id="qr-dialog" aria-labelledby="qr-title">
-    <h2 id="qr-title"></h2>
+    <div class="dialog-head">
+      <h2 id="qr-title"></h2>
+      <button type="button" class="box button close" data-close aria-label="Chiudi" title="Chiudi">
+        <svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg>
+      </button>
+    </div>
     <img id="qr-image" alt="">
     <p>Inquadralo con il telefono per aprire l'indirizzo originale.</p>
     <p class="error box" role="alert" hidden></p>
-    <div class="actions">
-      <button type="button" class="box button" data-close>Chiudi</button>
-    </div>
   </dialog>
 
   <dialog class="box" id="delete-dialog" aria-labelledby="delete-title">

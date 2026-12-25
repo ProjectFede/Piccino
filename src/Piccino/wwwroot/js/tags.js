@@ -36,7 +36,7 @@ export function tagItems(tags, chosenId, onChoose, onManage) {
     ...tags.map(tag => ({
       label: tag.name, dot: tag.color, checked: chosenId === tag.id, run: () => onChoose(tag.id)
     })),
-    { label: 'Gestisci tag', icon: 'edit', run: onManage }
+    { label: 'Gestisci tag', icon: 'edit', className: 'manage', run: onManage }
   ];
 }
 
