@@ -138,6 +138,11 @@ button:disabled {
   white-space: nowrap;
 }
 
+a.button {
+  color: var(--text);
+  text-decoration: none;
+}
+
 .button.dark {
   background: var(--ink);
   border-color: var(--ink);
@@ -949,9 +954,23 @@ dialog h2 {
   grid-column: 1 / -1;
 }
 
-#delete-dialog[open], #qr-dialog[open], #tags-dialog[open] {
+#bookmark-dialog[open], #delete-dialog[open], #qr-dialog[open], #tags-dialog[open] {
   display: grid;
   gap: 16px;
+}
+
+.steps {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding-left: 22px;
+}
+
+#save-bookmark {
+  display: flex;
+  width: fit-content;
+  margin-top: 8px;
+  cursor: grab;
 }
 
 #qr-dialog {

@@ -266,7 +266,15 @@ function localDateTime(value) {
 function showEdit(link, focus = 'targetUrl') {
   openLink = link;
   byId('edit-title').textContent = `Modifica /${link.code}`;
+  byId('edit-submit').textContent = 'Salva';
   openEditDialog(link, focus);
+}
+
+function showSave(targetUrl, title) {
+  openLink = null;
+  byId('edit-title').textContent = 'Salva in Piccino';
+  byId('edit-submit').textContent = 'Crea link';
+  openEditDialog({ targetUrl, title, code: '' }, 'code');
 }
 
 function openEditDialog(link, focus) {
@@ -432,11 +440,14 @@ editForm.addEventListener('submit', event => {
       clickLimit: fields.clickLimit.value ? Number(fields.clickLimit.value) : null,
       expiresAt: fields.expiresAt.value ? new Date(fields.expiresAt.value).toISOString() : null
     };
-    const link = await api.updateLink(openLink.id, values);
+    const link = openLink ? await api.updateLink(openLink.id, values) : await api.createLink(values);
     selectedId = link.id;
     editDialog.close();
+    if (!openLink) {
+      resetFilters();
+    }
     await refresh();
-    showToast(`Link /${link.code} salvato`);
+    showToast(`Link /${link.code} ${openLink ? 'salvato' : 'creato'}`);
   });
 });
 
@@ -528,6 +539,25 @@ byId('search').addEventListener('input', event => {
   render();
 });
 
+const saveBookmark = byId('save-bookmark');
+saveBookmark.href = `javascript:void open('${location.origin}/%23url='+encodeURIComponent(location.href)+'&title='+encodeURIComponent(document.title),'_blank','noopener')`;
+saveBookmark.addEventListener('click', event => event.preventDefault());
+byId('show-bookmark').addEventListener('click', () => byId('bookmark-dialog').showModal());
+
+function openSharedPage() {
+  const page = new URLSearchParams(location.hash.slice(1));
+  if (!page.has('url')) {
+    return;
+  }
+
+  history.replaceState(null, '', location.pathname);
+  if (/^https?:\/\//i.test(page.get('url')) && URL.canParse(page.get('url'))) {
+    showSave(page.get('url'), (page.get('title') ?? '').trim().slice(0, 200));
+  } else {
+    showToast('Si possono salvare solo indirizzi http e https', true);
+  }
+}
+
 const shortcutButton = byId('add-shortcut');
 
 shortcutButton.addEventListener('click', async () => {
@@ -566,5 +596,5 @@ addEventListener('focus', () => {
 });
 
 renderTheme();
-refresh();
+refresh().then(openSharedPage);
 api.canCreateShortcut().then(canCreate => { shortcutButton.hidden = !canCreate; }, () => {});
