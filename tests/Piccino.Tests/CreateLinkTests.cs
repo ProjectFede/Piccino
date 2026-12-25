@@ -36,8 +36,46 @@ public class CreateLinkTests : ApiTest
     {
         var link = await CreateAsync(Request(empty, "https://learn.microsoft.com/dotnet", empty));
 
-        Assert.Matches("^[a-z0-9]{5}$", link.Code);
+        Assert.Equal("microsoft", link.Code);
         Assert.Equal("learn.microsoft.com", link.Title);
+    }
+
+    [Theory]
+    [InlineData("https://www.github.com/ProjectFede/Piccino", "github")]
+    [InlineData("https://it.pinterest.com", "pinterest")]
+    [InlineData("https://www.bbc.co.uk/news", "bbc")]
+    [InlineData("https://www.gov.uk", "gov")]
+    [InlineData("http://localhost:3000", "localhost")]
+    [InlineData("http://192.168.1.1/admin", "192-168-1-1")]
+    [InlineData("http://[::1]:8080", "1")]
+    [InlineData("https://api.com", "api-2")]
+    [InlineData("https://un-nome-di-sito-davvero-lunghissimo.it", "un-nome-di-sito-davvero")]
+    public async Task Takes_code_from_url(string url, string code)
+    {
+        var link = await CreateAsync(Request(url: url));
+
+        Assert.Equal(code, link.Code);
+    }
+
+    [Fact]
+    public async Task Gives_different_codes_to_links_of_the_same_site()
+    {
+        var codes = new List<string>();
+        foreach (var url in new[] { "https://google.com", "https://drive.google.com", "https://drive.google.com/a", "https://google.com/b" })
+        {
+            codes.Add((await CreateAsync(Request(url: url))).Code);
+        }
+
+        Assert.Equal(["google", "google-drive", "google-2", "google-3"], codes);
+    }
+
+    [Fact]
+    public async Task Creates_all_links_without_code_that_arrive_together()
+    {
+        var responses = await Task.WhenAll(Enumerable.Range(0, 10).Select(_ => PostAsync(Request())));
+
+        Assert.All(responses, r => Assert.Equal(HttpStatusCode.Created, r.StatusCode));
+        Assert.Equal(10, (await GetCodesAsync()).Distinct().Count());
     }
 
     [Theory]

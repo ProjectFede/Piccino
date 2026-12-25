@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Piccino.Contracts;
@@ -10,9 +9,10 @@ namespace Piccino.Services;
 public class LinkService(PiccinoDbContext db)
 {
     private const int StatisticsDays = 30;
-    private const int GeneratedCodeLength = 5;
-    private const string GeneratedCodeCharacters = "abcdefghjkmnpqrstuvwxyz23456789";
+    private const int MaxSuggestedLength = 24;
     private const int UniqueConstraintError = 2067;
+
+    private static readonly string[] SecondLevelDomains = ["ac", "co", "com", "edu", "gov", "net", "org"];
 
     public async Task<List<LinkResponse>> GetAllAsync(string? search, LinkStatus? status, string? tag)
     {
@@ -49,7 +49,7 @@ public class LinkService(PiccinoDbContext db)
     {
         var link = new ShortLink
         {
-            Code = request.Code ?? await GenerateCodeAsync(),
+            Code = string.Empty,
             TargetUrl = request.TargetUrl!,
             Title = request.TargetUrl!,
             CreatedAt = DateTime.UtcNow
@@ -105,7 +105,7 @@ public class LinkService(PiccinoDbContext db)
     {
         await using var transaction = await db.Database.BeginTransactionAsync();
 
-        link.Code = request.Code ?? link.Code;
+        link.Code = request.Code ?? (link.Id == 0 ? await GenerateCodeAsync(request.TargetUrl!) : link.Code);
         if (await db.ShortLinks.AnyAsync(l => l.Id != link.Id && l.Code == link.Code))
         {
             return SaveResult.CodeInUse;
@@ -136,16 +136,50 @@ public class LinkService(PiccinoDbContext db)
         return SaveResult.Saved;
     }
 
-    private async Task<string> GenerateCodeAsync()
+    private async Task<string> GenerateCodeAsync(string url)
     {
-        string code;
-        do
-        {
-            code = RandomNumberGenerator.GetString(GeneratedCodeCharacters, GeneratedCodeLength);
-        }
-        while (await db.ShortLinks.AnyAsync(l => l.Code == code));
+        var names = SuggestNames(new Uri(url));
+        var numbered = Enumerable.Range(2, int.MaxValue - 2).Select(number => $"{names[0]}-{number}");
 
-        return code;
+        foreach (var code in names.Concat(numbered))
+        {
+            if (!LinkRequest.ReservedCodes.Contains(code) && !await db.ShortLinks.AnyAsync(l => l.Code == code))
+            {
+                return code;
+            }
+        }
+
+        throw new InvalidOperationException("No short name available.");
+    }
+
+    private static string[] SuggestNames(Uri uri)
+    {
+        if (uri.HostNameType != UriHostNameType.Dns)
+        {
+            return [ToCode(uri.Host)];
+        }
+
+        var labels = uri.IdnHost.ToLowerInvariant().Split('.', StringSplitOptions.RemoveEmptyEntries);
+        if (labels.Length > 1 && labels[0] == "www")
+        {
+            labels = labels[1..];
+        }
+
+        var siteIndex = Math.Max(0, labels.Length - 2);
+        if (siteIndex > 0 && SecondLevelDomains.Contains(labels[siteIndex]))
+        {
+            siteIndex--;
+        }
+
+        var site = ToCode(labels[siteIndex]);
+        return siteIndex == 0 ? [site] : [site, ToCode($"{site}-{labels[siteIndex - 1]}")];
+    }
+
+    private static string ToCode(string value)
+    {
+        var characters = value.Select(c => char.IsAsciiLetterOrDigit(c) ? c : '-').ToArray();
+        var code = new string(characters).Trim('-');
+        return code.Length > MaxSuggestedLength ? code[..MaxSuggestedLength].TrimEnd('-') : code;
     }
 
     private static string EscapeLike(string value) =>

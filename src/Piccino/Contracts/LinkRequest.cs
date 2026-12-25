@@ -11,7 +11,7 @@ public partial record LinkRequest(
     DateTime? ExpiresAt,
     int? ClickLimit) : IValidatableObject
 {
-    private static readonly string[] ReservedCodes = ["api", "openapi", "scalar"];
+    public static readonly string[] ReservedCodes = ["api", "openapi", "scalar"];
 
     public string? TargetUrl { get; init; } = Clean(TargetUrl);
     public string? Code { get; init; } = Clean(Code);
