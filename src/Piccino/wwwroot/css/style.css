@@ -24,6 +24,7 @@
   --field: #ffffff;
   --focus: var(--text);
   --side: 390px;
+  --gutter: 32px;
   color-scheme: light;
 }
 
@@ -55,10 +56,11 @@ body {
 
 .page {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto auto auto minmax(0, 1fr);
   gap: 18px;
-  height: 100vh;
-  padding: 18px 32px 20px;
+  height: 100dvh;
+  padding: 18px var(--gutter) 20px;
 }
 
 h1, h2, p, ul {
@@ -311,6 +313,7 @@ a.button {
 
 .toolbar {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .toolbar > * {
@@ -483,13 +486,14 @@ button.tag[aria-pressed="true"] {
 
 .side {
   min-height: 0;
-  margin-right: -32px;
+  margin-right: calc(-1 * var(--gutter));
   padding-bottom: 6px;
   overflow-y: auto;
 }
 
 .links {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 11px;
   list-style: none;
 }
@@ -497,7 +501,7 @@ button.tag[aria-pressed="true"] {
 .link {
   position: relative;
   display: grid;
-  grid-template-columns: 22px 128px minmax(0, 1fr) 96px 120px 88px 34px;
+  grid-template-columns: 22px 128px minmax(0, 1fr) 96px 120px 88px auto;
   align-items: center;
   gap: 14px;
   height: 56px;
@@ -630,6 +634,10 @@ button.tag[aria-pressed="true"] {
 .link-info .url {
   color: var(--muted);
   font-size: 13px;
+}
+
+.link-code {
+  min-width: 0;
 }
 
 .link-tag {
@@ -1008,7 +1016,7 @@ dialog h2 {
 
 @media (max-width: 1240px) {
   .link {
-    grid-template-columns: 22px 110px minmax(0, 1fr) 96px 88px 34px;
+    grid-template-columns: 22px 110px minmax(0, 1fr) 96px 88px auto;
     gap: 10px;
   }
 
@@ -1021,7 +1029,78 @@ dialog h2 {
   }
 }
 
-@media (max-height: 640px), (max-width: 960px) {
+@media (max-width: 1100px) {
+  :root {
+    --side: 340px;
+    --gutter: 24px;
+  }
+
+  .create {
+    grid-template-columns: minmax(0, 1fr) 250px 170px auto;
+  }
+
+  .content {
+    gap: 20px;
+  }
+
+  .tags {
+    order: 1;
+    flex-basis: 100%;
+  }
+
+  .tags:empty {
+    display: none;
+  }
+
+  .search {
+    flex: 0 1 var(--side);
+  }
+}
+
+@media (max-width: 900px) {
+  :root {
+    --side: 310px;
+  }
+
+  .create {
+    grid-template-columns: minmax(0, 1fr) 190px auto;
+  }
+
+  .create .field:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .search {
+    flex: 1 1 170px;
+  }
+
+  .link {
+    grid-template-columns: 22px fit-content(150px) minmax(0, 1fr) auto auto;
+    gap: 6px 10px;
+    height: auto;
+    padding: 9px 12px;
+  }
+
+  .link > * {
+    grid-row: 1;
+  }
+
+  .link > .link-info {
+    grid-row: 2;
+    grid-column: 2 / -1;
+  }
+
+  .detail-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .detail-actions .button[aria-label] {
+    width: auto;
+  }
+}
+
+@media (max-height: 640px), (max-width: 720px) {
   .page {
     height: auto;
   }
@@ -1031,9 +1110,29 @@ dialog h2 {
   }
 }
 
-@media (max-width: 960px) {
-  .content {
+@media (max-width: 720px) {
+  :root {
+    --gutter: 18px;
+  }
+
+  .page {
+    padding-bottom: 48px;
+  }
+
+  .content, .create, #edit-form {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .top, .bulk {
+    flex-wrap: wrap;
+  }
+
+  .top-actions {
+    justify-content: flex-start;
+  }
+
+  .search {
+    flex-basis: 100%;
   }
 
   .side {
@@ -1043,27 +1142,6 @@ dialog h2 {
   .detail {
     width: auto;
   }
-}
-
-@media (max-width: 680px) {
-  .page {
-    padding: 20px 18px 48px;
-  }
-
-  .create {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 18px;
-  }
-
-  .search {
-    width: 100%;
-  }
-
-  .link {
-    grid-template-columns: 22px minmax(0, 1fr) auto 34px;
-    height: auto;
-    padding: 9px 12px;
-  }
 
   .tag-list li, #tag-form {
     grid-template-columns: minmax(0, 1fr) auto auto;
@@ -1072,17 +1150,31 @@ dialog h2 {
   .tag-list li > :first-child, #tag-form > :first-child {
     grid-column: 1 / -1;
   }
+}
 
-  .link-info {
-    grid-row: 2;
-    grid-column: 1 / -1;
-  }
-
+@media (max-width: 400px) {
   .link-tag {
     display: none;
   }
+}
 
-  #edit-form {
-    grid-template-columns: minmax(0, 1fr);
+@media (pointer: coarse) {
+  .button, .segments {
+    min-height: 44px;
+  }
+
+  .more {
+    width: 42px;
+    height: 42px;
+  }
+
+  .check::before {
+    content: "";
+    position: absolute;
+    inset: -11px;
+  }
+
+  .menu button {
+    padding-block: 12px;
   }
 }
