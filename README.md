@@ -22,14 +22,14 @@ With Piccino you give each one a short name and type it in the address bar. For 
 | `localhost:5211/router` | your router's settings page |
 | `localhost:5211/train` | the timetable of the train you take to work |
 
-It also helps when:
+Piccino is for the person who installs it: short names work only on your computer, while the app is running. It is not meant for creating links to send to other people.
 
-- **An address changes.** Update it once: the short name stays the same in your notes and in your memory.
-- **A link is only needed for a while.** Give an offer or an event an expiry date and it stops opening when it's over.
-- **You need a page on your phone.** Scan its QR code: it contains the original address, so it works away from your computer too.
-- **You want to tidy up.** The statistics show which links you really use and which you never open.
+You can also:
 
-Short links work only on your computer, while Piccino is running. To share a page, send the original address or its QR code.
+- **Update an address that changes.** Fix it once and keep typing the same name.
+- **Set an expiry date** on links you need only for a while, such as those of a course: after that date they stop opening.
+- **Move a page to your phone.** The QR code contains the original address, not the short one, so your phone opens it even without Piccino.
+- **Tidy up.** The statistics show which links you really use and which you never open.
 
 ## Getting started
 

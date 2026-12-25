@@ -20,14 +20,14 @@ Con Piccino dai a ognuna un nome breve e lo scrivi nella barra degli indirizzi. 
 | `localhost:5211/router` | la pagina di configurazione del router |
 | `localhost:5211/treno` | l'orario del treno che prendi per andare al lavoro |
 
-È utile anche quando:
+Piccino è per chi lo installa: i nomi brevi funzionano solo sul tuo computer, mentre l'app è avviata. Non serve a creare link da mandare ad altri.
 
-- **Un indirizzo cambia.** Lo aggiorni una volta sola: il nome breve resta lo stesso, nei tuoi appunti e nella tua memoria.
-- **Un link serve solo per un po'.** Dai una scadenza a un'offerta o a un evento e, quando è finito, non si apre più.
-- **Ti serve una pagina sul telefono.** Inquadra il suo QR code: contiene l'indirizzo originale, quindi funziona anche lontano dal computer.
-- **Vuoi fare ordine.** Le statistiche mostrano quali link usi davvero e quali non apri mai.
+Puoi anche:
 
-I link brevi funzionano solo sul tuo computer, mentre Piccino è avviato. Per condividere una pagina, manda l'indirizzo originale o il suo QR code.
+- **Aggiornare un indirizzo che cambia.** Lo correggi una volta e continui a scrivere lo stesso nome.
+- **Dare una scadenza** ai link che ti servono per poco, come quelli di un corso: dopo la data scelta non si aprono più.
+- **Passare una pagina al tuo telefono.** Il QR code contiene l'indirizzo originale e non quello breve, quindi il telefono la apre anche senza Piccino.
+- **Fare ordine.** Le statistiche mostrano quali link usi davvero e quali non apri mai.
 
 ## Avvio
 
