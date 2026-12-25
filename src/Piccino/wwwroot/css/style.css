@@ -187,6 +187,12 @@ a.button {
   color: var(--ink);
 }
 
+.logo .icon {
+  width: 24px;
+  height: 24px;
+  stroke-width: 4;
+}
+
 .create {
   --focus: var(--ink);
   display: grid;
