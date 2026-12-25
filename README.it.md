@@ -7,6 +7,8 @@ Scrivi `localhost:5211/gh` e si apre il tuo GitHub.
 
 ![Creazione di un link, QR code, filtro per tag e tema scuro](assets/piccino.gif)
 
+> L'interfaccia è in inglese.
+
 ## A cosa serve
 
 Alcune pagine che apri ogni giorno hanno indirizzi impossibili da ricordare: una repository, una bacheca di ticket, un documento condiviso, un pannello di gestione. Finisci per cercarle nella cronologia, nelle vecchie chat o tra centinaia di preferiti.

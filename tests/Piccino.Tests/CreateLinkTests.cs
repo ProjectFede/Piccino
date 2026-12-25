@@ -10,16 +10,16 @@ public class CreateLinkTests : ApiTest
     public async Task Creates_link_with_all_values()
     {
         var expiresAt = new DateTime(2099, 1, 2, 3, 4, 5, DateTimeKind.Utc);
-        var tagId = await CreateTagAsync("lavoro");
+        var tagId = await CreateTagAsync("work");
 
-        var response = await PostAsync(Request("gh", "https://github.com/ProjectFede", "Il mio GitHub", tagId, expiresAt, 50));
+        var response = await PostAsync(Request("gh", "https://github.com/ProjectFede", "My GitHub", tagId, expiresAt, 50));
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         var link = await GetAsync((await response.Content.ReadFromJsonAsync<LinkResponse>(Json))!.Id);
         Assert.Equal("gh", link.Code);
         Assert.Equal("https://github.com/ProjectFede", link.TargetUrl);
-        Assert.Equal("Il mio GitHub", link.Title);
-        Assert.Equal("lavoro", link.Tag?.Name);
+        Assert.Equal("My GitHub", link.Title);
+        Assert.Equal("work", link.Tag?.Name);
         Assert.Equal(expiresAt, link.ExpiresAt);
         Assert.Equal(DateTimeKind.Utc, link.ExpiresAt!.Value.Kind);
         Assert.Equal(DateTimeKind.Utc, link.CreatedAt.Kind);
@@ -49,7 +49,7 @@ public class CreateLinkTests : ApiTest
     [InlineData("http://192.168.1.1/admin", "192-168-1-1")]
     [InlineData("http://[::1]:8080", "1")]
     [InlineData("https://api.com", "api-2")]
-    [InlineData("https://un-nome-di-sito-davvero-lunghissimo.it", "un-nome-di-sito-davvero")]
+    [InlineData("https://a-really-long-site-name-indeed.com", "a-really-long-site-name")]
     public async Task Takes_code_from_url(string url, string code)
     {
         var link = await CreateAsync(Request(url: url));
@@ -97,7 +97,7 @@ public class CreateLinkTests : ApiTest
     [InlineData("a b")]
     [InlineData("a/b")]
     [InlineData("app.js")]
-    [InlineData("però")]
+    [InlineData("café")]
     [InlineData("a_b")]
     [InlineData("1234567890123456789012345678901")]
     [InlineData("api")]
@@ -126,7 +126,7 @@ public class CreateLinkTests : ApiTest
         var response = await PostAsync(Request("DOCS"));
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
-        Assert.Contains("/DOCS è già in uso", await response.Content.ReadAsStringAsync());
+        Assert.Contains("/DOCS is already in use", await response.Content.ReadAsStringAsync());
     }
 
     [Fact]

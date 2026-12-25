@@ -17,14 +17,14 @@ public class TagTests : ApiTest
     [Fact]
     public async Task Lists_tags_with_link_count()
     {
-        var work = await CreateTagAsync("lavoro", TagColor.Pink);
-        await CreateTagAsync("casa", TagColor.Blue);
+        var work = await CreateTagAsync("work", TagColor.Pink);
+        await CreateTagAsync("home", TagColor.Blue);
         await CreateAsync(Request("a", tagId: work));
         await CreateAsync(Request("b", tagId: work));
 
         var tags = await GetTagsAsync();
 
-        Assert.Equal([("casa", TagColor.Blue, 0), ("lavoro", TagColor.Pink, 2)], tags.Select(t => (t.Name, t.Color, t.LinkCount)));
+        Assert.Equal([("home", TagColor.Blue, 0), ("work", TagColor.Pink, 2)], tags.Select(t => (t.Name, t.Color, t.LinkCount)));
         Assert.Contains("\"color\":\"pink\"", await Client.GetStringAsync("/api/links"));
     }
 
@@ -42,19 +42,19 @@ public class TagTests : ApiTest
     [Fact]
     public async Task Renames_and_recolors_tag_in_its_links()
     {
-        var id = await CreateTagAsync("lavoro", TagColor.Blue);
+        var id = await CreateTagAsync("work", TagColor.Blue);
         var link = await CreateAsync(Request("a", tagId: id));
 
-        var response = await PutAsync(id, new("ufficio", TagColor.Orange));
+        var response = await PutAsync(id, new("office", TagColor.Orange));
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal(new TagResponse(id, "ufficio", TagColor.Orange), (await GetAsync(link.Id)).Tag);
+        Assert.Equal(new TagResponse(id, "office", TagColor.Orange), (await GetAsync(link.Id)).Tag);
     }
 
     [Fact]
     public async Task Deleting_tag_keeps_its_links()
     {
-        var id = await CreateTagAsync("lavoro");
+        var id = await CreateTagAsync("work");
         var link = await CreateAsync(Request("a", tagId: id));
 
         var response = await Client.DeleteAsync($"/api/tags/{id}");
@@ -67,19 +67,19 @@ public class TagTests : ApiTest
     [Fact]
     public async Task Rejects_name_in_use_ignoring_case()
     {
-        await CreateTagAsync("lavoro");
-        var other = await CreateTagAsync("studio");
+        await CreateTagAsync("work");
+        var other = await CreateTagAsync("study");
 
-        Assert.Equal(HttpStatusCode.Conflict, (await Client.PostAsJsonAsync("/api/tags", new TagRequest("LAVORO"), Json)).StatusCode);
-        Assert.Equal(HttpStatusCode.Conflict, (await PutAsync(other, new("Lavoro"))).StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await PutAsync(other, new("Studio"))).StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, (await Client.PostAsJsonAsync("/api/tags", new TagRequest("WORK"), Json)).StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, (await PutAsync(other, new("Work"))).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await PutAsync(other, new("Study"))).StatusCode);
     }
 
     [Theory]
     [InlineData("""{"name":" "}""")]
-    [InlineData("""{"name":"una descrizione troppo lunga per un tag"}""")]
-    [InlineData("""{"name":"lavoro","color":"yellow"}""")]
-    [InlineData("""{"name":"lavoro","color":99}""")]
+    [InlineData("""{"name":"a description far too long for one tag"}""")]
+    [InlineData("""{"name":"work","color":"yellow"}""")]
+    [InlineData("""{"name":"work","color":99}""")]
     public async Task Rejects_invalid_tag(string json)
     {
         var response = await Client.PostAsync("/api/tags", new StringContent(json, Encoding.UTF8, "application/json"));
@@ -90,7 +90,7 @@ public class TagTests : ApiTest
     [Fact]
     public async Task Returns_not_found_for_unknown_id()
     {
-        Assert.Equal(HttpStatusCode.NotFound, (await PutAsync(99, new("lavoro"))).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await PutAsync(99, new("work"))).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await Client.DeleteAsync("/api/tags/99")).StatusCode);
     }
 }

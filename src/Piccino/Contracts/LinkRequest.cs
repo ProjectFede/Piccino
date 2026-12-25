@@ -23,26 +23,26 @@ public partial record LinkRequest(
             || !Uri.TryCreate(TargetUrl, UriKind.Absolute, out var uri)
             || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
         {
-            yield return new("Inserisci un indirizzo valido che inizia con http:// o https://.", [nameof(TargetUrl)]);
+            yield return new("Enter a valid address starting with http:// or https://.", [nameof(TargetUrl)]);
         }
 
         if (Code is not null && !CodePattern().IsMatch(Code))
         {
-            yield return new("Il nome breve può avere da 1 a 30 lettere, numeri o trattini.", [nameof(Code)]);
+            yield return new("The short name must have 1 to 30 letters, numbers or hyphens.", [nameof(Code)]);
         }
         else if (ReservedCodes.Contains(Code, StringComparer.OrdinalIgnoreCase))
         {
-            yield return new($"/{Code} è riservato a Piccino. Scegli un altro nome.", [nameof(Code)]);
+            yield return new($"/{Code} is reserved by Piccino. Choose another name.", [nameof(Code)]);
         }
 
         if (Title?.Length > 200)
         {
-            yield return new("Il titolo può avere al massimo 200 caratteri.", [nameof(Title)]);
+            yield return new("The title can have up to 200 characters.", [nameof(Title)]);
         }
 
         if (ClickLimit < 1)
         {
-            yield return new("Il limite di clic deve essere almeno 1.", [nameof(ClickLimit)]);
+            yield return new("The click limit must be at least 1.", [nameof(ClickLimit)]);
         }
     }
 

@@ -37,6 +37,6 @@ public class TagsController(TagService tags) : ControllerBase
 
     private ObjectResult NameInUse(string? name) => Problem(
         statusCode: StatusCodes.Status409Conflict,
-        title: "Tag già esistente",
-        detail: $"Il tag \"{name}\" esiste già.");
+        title: "Tag already exists",
+        detail: $"The tag \"{name}\" already exists.");
 }

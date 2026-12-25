@@ -1,7 +1,7 @@
 import * as api from './api.js';
 import { element, icon, showError, showToast } from './dom.js';
 import { linkDetail, linkRow, sparklineScale } from './links.js';
-import { colorPicker, tagDot, tagItems, tagRow, unusedColor } from './tags.js';
+import { colorPicker, linkCount, tagDot, tagItems, tagRow, unusedColor } from './tags.js';
 
 const byId = id => document.getElementById(id);
 const createForm = byId('create-form');
@@ -16,9 +16,9 @@ const menu = byId('menu');
 const detail = byId('detail');
 
 const statuses = [
-  { value: 'all', label: 'Tutti', matches: () => true },
-  { value: 'active', label: 'Attivi', matches: link => link.isActive },
-  { value: 'expired', label: 'Scaduti', matches: link => !link.isActive }
+  { value: 'all', label: 'All', matches: () => true },
+  { value: 'active', label: 'Active', matches: link => link.isActive },
+  { value: 'expired', label: 'Expired', matches: link => !link.isActive }
 ];
 
 const lastExpiry = Number.MAX_SAFE_INTEGER;
@@ -29,10 +29,10 @@ const expiryOrder = link => {
   return link.expiresAt ? Date.parse(link.expiresAt) : lastExpiry - 1;
 };
 const sorts = [
-  { value: 'clicks', label: 'Più cliccati', compare: (a, b) => b.clickCount - a.clickCount },
-  { value: 'recent', label: 'Più recenti', compare: (a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt) },
-  { value: 'name', label: 'Nome A-Z', compare: (a, b) => a.code.localeCompare(b.code, 'it') },
-  { value: 'expiring', label: 'In scadenza', compare: (a, b) => expiryOrder(a) - expiryOrder(b) }
+  { value: 'clicks', label: 'Most clicked', compare: (a, b) => b.clickCount - a.clickCount },
+  { value: 'recent', label: 'Most recent', compare: (a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt) },
+  { value: 'name', label: 'Name A-Z', compare: (a, b) => a.code.localeCompare(b.code, 'en') },
+  { value: 'expiring', label: 'Expiring soon', compare: (a, b) => expiryOrder(a) - expiryOrder(b) }
 ];
 
 let links = [];
@@ -80,7 +80,7 @@ function renderFilters() {
   tagFilter.scrollLeft = tagScroll;
 
   const sortName = sort.label.charAt(0).toLowerCase() + sort.label.slice(1);
-  byId('sort').replaceChildren(icon('sort'), `Ordina: ${sortName}`, icon('chevron'));
+  byId('sort').replaceChildren(icon('sort'), `Sort: ${sortName}`, icon('chevron'));
 }
 
 function renderBulk(visible) {
@@ -91,7 +91,7 @@ function renderBulk(visible) {
   }
 
   byId('bulk').hidden = checkedIds.size === 0;
-  byId('bulk-count').textContent = checkedIds.size === 1 ? '1 selezionato' : `${checkedIds.size} selezionati`;
+  byId('bulk-count').textContent = `${checkedIds.size} selected`;
 }
 
 function renderTagPickers() {
@@ -103,7 +103,7 @@ function renderTagPickers() {
     const tag = tags.find(item => item.id === id);
     button.replaceChildren(
       tagDot(tag?.color ?? ''),
-      element('span', { class: 'picker-label' }, tag?.name ?? 'Nessuno'),
+      element('span', { class: 'picker-label' }, tag?.name ?? 'None'),
       icon('chevron'));
   }
 }
@@ -117,7 +117,7 @@ function renderTags() {
     onDelete: () => submit(tagsDialog, null, async () => {
       await api.deleteTag(tag.id);
       await refresh();
-      showToast(`Tag ${tag.name} eliminato`);
+      showToast(`Tag ${tag.name} deleted`);
     })
   })));
   byId('no-tags').hidden = tags.length > 0;
@@ -155,8 +155,8 @@ function render() {
   byId('empty').hidden = visible.length > 0;
   byId('reset-filters').hidden = links.length === 0;
   byId('empty-text').textContent = links.length === 0
-    ? 'Non hai ancora nessun link. Crea il primo qui sopra.'
-    : 'Nessun link corrisponde alla ricerca.';
+    ? 'You don\'t have any links yet. Create the first one above.'
+    : 'No links match your search.';
 
   const detailScroll = detail.querySelector('.detail-body')?.scrollTop ?? 0;
   detail.hidden = !selected;
@@ -165,8 +165,8 @@ function render() {
     onEdit: () => showEdit(selected),
     onQr: () => showQr(selected),
     onDelete: () => showDelete(selected),
-    onToggleLimit: () => toggle(selected, 'clickLimit', 'Limite di clic rimosso'),
-    onToggleExpiry: () => toggle(selected, 'expiresAt', 'Scadenza rimossa')
+    onToggleLimit: () => toggle(selected, 'clickLimit', 'Click limit removed'),
+    onToggleExpiry: () => toggle(selected, 'expiresAt', 'Expiry date removed')
   }) : []));
   if (selected) {
     detail.querySelector('.detail-body').scrollTop = detailScroll;
@@ -216,10 +216,10 @@ function select(link) {
 
 function linkActions(link) {
   return [
-    { label: 'Copia link', icon: 'copy', run: () => copy(link) },
-    { label: 'Modifica', icon: 'edit', run: () => showEdit(link) },
-    { label: 'Mostra QR', icon: 'qr', run: () => showQr(link) },
-    { label: 'Elimina', icon: 'delete', className: 'delete', run: () => showDelete(link) }
+    { label: 'Copy link', icon: 'copy', run: () => copy(link) },
+    { label: 'Edit', icon: 'edit', run: () => showEdit(link) },
+    { label: 'Show QR code', icon: 'qr', run: () => showQr(link) },
+    { label: 'Delete', icon: 'delete', className: 'delete', run: () => showDelete(link) }
   ];
 }
 
@@ -260,9 +260,9 @@ function showMenu(button, items) {
 async function copy(link) {
   try {
     await navigator.clipboard.writeText(`${location.origin}/${link.code}`);
-    showToast(`Link /${link.code} copiato`);
+    showToast(`Link /${link.code} copied`);
   } catch {
-    showToast('Il browser non permette di copiare il link.', true);
+    showToast('Your browser doesn\'t allow copying the link.', true);
   }
 }
 
@@ -273,15 +273,15 @@ function localDateTime(value) {
 
 function showEdit(link, focus = 'targetUrl') {
   openLink = link;
-  byId('edit-title').textContent = `Modifica /${link.code}`;
-  byId('edit-submit').textContent = 'Salva';
+  byId('edit-title').textContent = `Edit /${link.code}`;
+  byId('edit-submit').textContent = 'Save';
   openEditDialog(link, focus);
 }
 
 function showSave(targetUrl, title) {
   openLink = null;
-  byId('edit-title').textContent = 'Salva in Piccino';
-  byId('edit-submit').textContent = 'Crea link';
+  byId('edit-title').textContent = 'Save to Piccino';
+  byId('edit-submit').textContent = 'Create link';
   openEditDialog({ targetUrl, title, code: '' }, 'code');
 }
 
@@ -309,8 +309,8 @@ function showTags(onCreated = null) {
 }
 
 async function showQr(link) {
-  byId('qr-title').textContent = `QR code di /${link.code}`;
-  qrImage.alt = `QR code di ${link.targetUrl}`;
+  byId('qr-title').textContent = `QR code for /${link.code}`;
+  qrImage.alt = `QR code for ${link.targetUrl}`;
   qrImage.hidden = true;
   showError(qrDialog, null);
   qrDialog.showModal();
@@ -336,14 +336,14 @@ function askDelete({ title, text, button, run }) {
 
 function showDelete(link) {
   askDelete({
-    title: `Eliminare /${link.code}?`,
-    text: 'Il link e i suoi clic verranno eliminati per sempre.',
-    button: 'Elimina',
+    title: `Delete /${link.code}?`,
+    text: 'The link and its clicks will be permanently deleted.',
+    button: 'Delete',
     run: async () => {
       await api.deleteLink(link.id);
       deleteDialog.close();
       await refresh();
-      showToast(`Link /${link.code} eliminato`);
+      showToast(`Link /${link.code} deleted`);
     }
   });
 }
@@ -362,23 +362,23 @@ async function runBulk(action, message) {
 
 function showBulkDelete() {
   const ids = [...checkedIds];
-  const one = ids.length === 1;
+  const count = linkCount(ids.length);
   askDelete({
-    title: `Eliminare ${ids.length} link?`,
-    text: one
-      ? 'Il link e i suoi clic verranno eliminati per sempre.'
-      : 'I link e i loro clic verranno eliminati per sempre.',
-    button: `Elimina ${ids.length} link`,
+    title: `Delete ${count}?`,
+    text: ids.length === 1
+      ? 'The link and its clicks will be permanently deleted.'
+      : 'The links and their clicks will be permanently deleted.',
+    button: `Delete ${count}`,
     run: () => {
       deleteDialog.close();
-      return runBulk(() => api.deleteLinks(ids), `${ids.length} link ${one ? 'eliminato' : 'eliminati'}`);
+      return runBulk(() => api.deleteLinks(ids), `${count} deleted`);
     }
   });
 }
 
 function changeCheckedTag(id) {
   const ids = [...checkedIds];
-  return runBulk(() => api.changeTag(ids, id), `Tag cambiato a ${ids.length} link`);
+  return runBulk(() => api.changeTag(ids, id), `Tag changed on ${linkCount(ids.length)}`);
 }
 
 async function toggle(link, field, message) {
@@ -426,7 +426,7 @@ createForm.addEventListener('submit', event => {
     selectedId = link.id;
     resetFilters();
     await refresh();
-    showToast(`Link /${link.code} creato`);
+    showToast(`Link /${link.code} created`);
   });
 });
 
@@ -435,10 +435,10 @@ editForm.addEventListener('submit', event => {
   submit(editForm, event.submitter, async () => {
     const fields = editForm.elements;
     if (fields.clickLimit.validity.badInput || fields.clickLimit.validity.stepMismatch) {
-      throw new Error('Il limite di clic deve essere un numero intero.');
+      throw new Error('The click limit must be a whole number.');
     }
     if (fields.expiresAt.validity.badInput) {
-      throw new Error('Completa la data e l’ora di scadenza.');
+      throw new Error('Complete the expiry date and time.');
     }
 
     const values = {
@@ -456,7 +456,7 @@ editForm.addEventListener('submit', event => {
       resetFilters();
     }
     await refresh();
-    showToast(`Link /${link.code} ${openLink ? 'salvato' : 'creato'}`);
+    showToast(`Link /${link.code} ${openLink ? 'saved' : 'created'}`);
   });
 });
 
@@ -570,7 +570,7 @@ const saveBookmark = byId('save-bookmark');
 saveBookmark.href = `javascript:void open('${location.origin}/%23url='+encodeURIComponent(location.href)+'&title='+encodeURIComponent(document.title),'_blank','noopener')`;
 saveBookmark.addEventListener('click', event => {
   event.preventDefault();
-  showError(bookmarkDialog, 'Qui non basta premerlo: trascinalo sulla barra dei preferiti.');
+  showError(bookmarkDialog, 'Clicking it here isn\'t enough: drag it onto the bookmarks bar.');
 });
 byId('show-bookmark').addEventListener('click', () => {
   showError(bookmarkDialog, null);
@@ -587,7 +587,7 @@ function openSharedPage() {
   if (/^https?:\/\//i.test(page.get('url')) && URL.canParse(page.get('url'))) {
     showSave(page.get('url'), (page.get('title') ?? '').trim().slice(0, 200));
   } else {
-    showToast('Si possono salvare solo indirizzi http e https', true);
+    showToast('Only http and https addresses can be saved', true);
   }
 }
 
@@ -597,7 +597,7 @@ shortcutButton.addEventListener('click', async () => {
   try {
     await api.createShortcut();
     shortcutButton.hidden = true;
-    showToast('Icona di Piccino aggiunta al desktop');
+    showToast('Piccino icon added to the desktop');
   } catch (error) {
     showToast(error.message, true);
   }
@@ -606,7 +606,7 @@ shortcutButton.addEventListener('click', async () => {
 function renderTheme() {
   const dark = document.documentElement.dataset.theme === 'dark';
   const button = byId('theme-toggle');
-  button.replaceChildren(icon(dark ? 'sun' : 'moon'), dark ? 'Tema chiaro' : 'Tema scuro');
+  button.replaceChildren(icon(dark ? 'sun' : 'moon'), dark ? 'Light theme' : 'Dark theme');
 }
 
 byId('theme-toggle').addEventListener('click', () => {

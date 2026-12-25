@@ -7,8 +7,6 @@ Type `localhost:5211/gh` and your GitHub opens.
 
 ![Creating a link, QR code, tag filter and dark theme](assets/piccino.gif)
 
-> The interface is in Italian.
-
 ## Why it's useful
 
 Some pages you open every day have addresses you can't remember: a repository, a ticket board, a shared document, an admin page. You end up searching for them in your history, in old chats or among hundreds of bookmarks.
@@ -57,7 +55,7 @@ Press `Ctrl+C` in the terminal to stop it. The database is created automatically
 - **Short names** chosen by you or taken from the site: `github.com` becomes `/github`.
 - **Statistics** with the clicks of the last 30 days.
 - **Expiry date and click limit**, only on the links you want.
-- **Coloured tags**, search, filters and sorting.
+- **Colored tags**, search, filters and sorting.
 - **Multiple selection** to delete several links or change their tag at once.
 - **QR code** with the original address, to scan with your phone.
 - **Bookmarks bar button** that saves the page you are viewing.

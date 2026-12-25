@@ -18,9 +18,9 @@ public class MigrationTests
             new DbContextOptionsBuilder<PiccinoDbContext>().UseSqlite(connection).Options);
         await db.GetService<IMigrator>().MigrateAsync("AddTagColor");
         await db.Database.ExecuteSqlRawAsync("""
-            INSERT INTO Tags (Id, Name, Color) VALUES (1, 'viaggi', 'Yellow'), (2, 'urgente', 'Red'), (3, 'lavoro', 'Blue');
+            INSERT INTO Tags (Id, Name, Color) VALUES (1, 'travel', 'Yellow'), (2, 'urgent', 'Red'), (3, 'work', 'Blue');
             INSERT INTO ShortLinks (Code, TargetUrl, Title, CreatedAt, ClickCount, TagId)
-            VALUES ('treni', 'https://example.com', 'Orari', '2026-12-24 10:00:00', 7, 1);
+            VALUES ('trains', 'https://example.com', 'Timetable', '2026-12-24 10:00:00', 7, 1);
             """);
 
         await db.Database.MigrateAsync();
@@ -28,6 +28,6 @@ public class MigrationTests
         var colors = await db.Tags.OrderBy(t => t.Id).Select(t => t.Color).ToListAsync();
         Assert.Equal([TagColor.Orange, TagColor.Pink, TagColor.Blue], colors);
         var link = await db.ShortLinks.Include(l => l.Tag).SingleAsync();
-        Assert.Equal(("treni", 7, "viaggi"), (link.Code, link.ClickCount, link.Tag!.Name));
+        Assert.Equal(("trains", 7, "travel"), (link.Code, link.ClickCount, link.Tag!.Name));
     }
 }

@@ -60,7 +60,7 @@ catch (IOException) when (openBrowser)
 
 if (openBrowser)
 {
-    Console.WriteLine("Piccino è acceso. Chiudi questa finestra per spegnerlo.");
+    Console.WriteLine("Piccino is running. Close this window to stop it.");
     OpenPage();
 }
 
