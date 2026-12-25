@@ -76,6 +76,10 @@ button, input {
   font: inherit;
 }
 
+a {
+  color: inherit;
+}
+
 button {
   cursor: pointer;
 }
@@ -139,7 +143,6 @@ button:disabled {
 }
 
 a.button {
-  color: var(--text);
   text-decoration: none;
 }
 
@@ -507,7 +510,7 @@ button.tag[aria-pressed="true"] {
 }
 
 .link.selected {
-  box-shadow: 7px 7px 0 var(--line);
+  box-shadow: inset 6px 0 0 var(--accent), 7px 7px 0 var(--line);
   transform: translate(-3px, -3px);
 }
 
@@ -548,17 +551,12 @@ button.tag[aria-pressed="true"] {
   overflow: hidden;
   border: 2px solid var(--line);
   border-radius: 7px;
-  color: var(--text);
   font-size: 17px;
   font-weight: 700;
   text-decoration: none;
   text-overflow: ellipsis;
   vertical-align: middle;
   white-space: nowrap;
-}
-
-.code.accent {
-  color: var(--ink);
 }
 
 .link-info {

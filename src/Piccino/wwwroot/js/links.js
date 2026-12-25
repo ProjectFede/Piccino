@@ -104,8 +104,9 @@ function chart(link) {
 }
 
 function codeLink(link, selected) {
+  const color = link.tag?.color ?? (selected ? 'accent' : '');
   return element('a', {
-    class: selected ? 'code accent' : 'code',
+    class: `code ${color}`,
     href: `/${link.code}`,
     target: '_blank',
     rel: 'noreferrer',
