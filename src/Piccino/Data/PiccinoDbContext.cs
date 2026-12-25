@@ -25,6 +25,7 @@ public class PiccinoDbContext(DbContextOptions<PiccinoDbContext> options) : DbCo
         {
             tag.Property(t => t.Name).HasMaxLength(30).UseCollation("NOCASE");
             tag.HasIndex(t => t.Name).IsUnique();
+            tag.Property(t => t.Color).HasMaxLength(10).HasConversion<string>();
         });
 
         modelBuilder.Entity<DailyClicks>().HasKey(c => new { c.ShortLinkId, c.Date });

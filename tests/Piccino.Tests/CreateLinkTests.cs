@@ -10,11 +10,12 @@ public class CreateLinkTests : ApiTest
     public async Task Creates_link_with_all_values()
     {
         var expiresAt = new DateTime(2099, 1, 2, 3, 4, 5, DateTimeKind.Utc);
+        var tagId = await CreateTagAsync("lavoro");
 
-        var response = await PostAsync(Request("gh", "https://github.com/ProjectFede", "Il mio GitHub", "lavoro", expiresAt, 50));
+        var response = await PostAsync(Request("gh", "https://github.com/ProjectFede", "Il mio GitHub", tagId, expiresAt, 50));
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        var link = await GetAsync((await response.Content.ReadFromJsonAsync<LinkResponse>())!.Id);
+        var link = await GetAsync((await response.Content.ReadFromJsonAsync<LinkResponse>(Json))!.Id);
         Assert.Equal("gh", link.Code);
         Assert.Equal("https://github.com/ProjectFede", link.TargetUrl);
         Assert.Equal("Il mio GitHub", link.Title);
@@ -76,7 +77,7 @@ public class CreateLinkTests : ApiTest
     {
         Assert.Equal(HttpStatusCode.BadRequest, (await PostAsync(Request(clickLimit: 0))).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await PostAsync(Request(title: new string('a', 201)))).StatusCode);
-        Assert.Equal(HttpStatusCode.BadRequest, (await PostAsync(Request(tag: new string('a', 31)))).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await PostAsync(Request(tagId: 99))).StatusCode);
     }
 
     [Fact]
@@ -93,7 +94,7 @@ public class CreateLinkTests : ApiTest
     [Fact]
     public async Task Creates_code_once_when_requests_arrive_together()
     {
-        var responses = await Task.WhenAll(Enumerable.Range(0, 20).Select(_ => PostAsync(Request("same", tag: "lavoro"))));
+        var responses = await Task.WhenAll(Enumerable.Range(0, 20).Select(_ => PostAsync(Request("same"))));
 
         Assert.Single(responses, r => r.StatusCode == HttpStatusCode.Created);
         Assert.Equal(19, responses.Count(r => r.StatusCode == HttpStatusCode.Conflict));

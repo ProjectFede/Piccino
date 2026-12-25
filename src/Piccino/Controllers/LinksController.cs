@@ -22,10 +22,10 @@ public class LinksController(LinkService links) : ControllerBase
     [HttpPost]
     public async Task<ActionResult<LinkResponse>> Create(LinkRequest request)
     {
-        var link = await links.CreateAsync(request);
-        return link is null
-            ? CodeInUse(request.Code)
-            : CreatedAtAction(nameof(Get), new { id = link.Id }, LinkResponse.From(link));
+        var (result, link) = await links.CreateAsync(request);
+        return result == SaveResult.Saved
+            ? CreatedAtAction(nameof(Get), new { id = link.Id }, LinkResponse.From(link))
+            : SaveError(result, link.Code);
     }
 
     [HttpPut("{id:int}")]
@@ -37,7 +37,8 @@ public class LinksController(LinkService links) : ControllerBase
             return NotFound();
         }
 
-        return await links.UpdateAsync(link, request) ? LinkResponse.From(link) : CodeInUse(request.Code);
+        var result = await links.UpdateAsync(link, request);
+        return result == SaveResult.Saved ? LinkResponse.From(link) : SaveError(result, link.Code);
     }
 
     [HttpDelete("{id:int}")]
@@ -53,8 +54,15 @@ public class LinksController(LinkService links) : ControllerBase
         return NoContent();
     }
 
-    private ObjectResult CodeInUse(string? code) => Problem(
-        statusCode: StatusCodes.Status409Conflict,
-        title: "Nome già in uso",
-        detail: $"/{code} è già in uso. Scegli un altro nome o modifica il link esistente.");
+    private ObjectResult SaveError(SaveResult result, string code) => result switch
+    {
+        SaveResult.UnknownTag => Problem(
+            statusCode: StatusCodes.Status400BadRequest,
+            title: "Tag inesistente",
+            detail: "Il tag scelto non esiste più. Scegline un altro."),
+        _ => Problem(
+            statusCode: StatusCodes.Status409Conflict,
+            title: "Nome già in uso",
+            detail: $"/{code} è già in uso. Scegli un altro nome o modifica il link esistente.")
+    };
 }

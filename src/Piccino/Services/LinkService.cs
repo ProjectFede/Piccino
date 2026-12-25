@@ -45,7 +45,7 @@ public class LinkService(PiccinoDbContext db)
 
     public Task<ShortLink?> FindAsync(int id) => LinksWithDetails().SingleOrDefaultAsync(l => l.Id == id);
 
-    public async Task<ShortLink?> CreateAsync(LinkRequest request)
+    public async Task<(SaveResult Result, ShortLink Link)> CreateAsync(LinkRequest request)
     {
         var link = new ShortLink
         {
@@ -56,22 +56,12 @@ public class LinkService(PiccinoDbContext db)
         };
         db.ShortLinks.Add(link);
 
-        return await SaveAsync(link, request) ? link : null;
+        return (await SaveAsync(link, request), link);
     }
 
-    public Task<bool> UpdateAsync(ShortLink link, LinkRequest request)
-    {
-        link.Code = request.Code ?? link.Code;
-        return SaveAsync(link, request);
-    }
+    public Task<SaveResult> UpdateAsync(ShortLink link, LinkRequest request) => SaveAsync(link, request);
 
-    public async Task DeleteAsync(ShortLink link)
-    {
-        await using var transaction = await db.Database.BeginTransactionAsync();
-        await db.ShortLinks.Where(l => l.Id == link.Id).ExecuteDeleteAsync();
-        await DeleteUnusedTagsAsync();
-        await transaction.CommitAsync();
-    }
+    public Task DeleteAsync(ShortLink link) => db.ShortLinks.Where(l => l.Id == link.Id).ExecuteDeleteAsync();
 
     public async Task<ClickResult> RegisterClickAsync(string code)
     {
@@ -111,22 +101,26 @@ public class LinkService(PiccinoDbContext db)
             .Include(l => l.DailyClicks.Where(c => c.Date >= firstDay));
     }
 
-    private async Task<bool> SaveAsync(ShortLink link, LinkRequest request)
+    private async Task<SaveResult> SaveAsync(ShortLink link, LinkRequest request)
     {
         await using var transaction = await db.Database.BeginTransactionAsync();
 
+        link.Code = request.Code ?? link.Code;
         if (await db.ShortLinks.AnyAsync(l => l.Id != link.Id && l.Code == link.Code))
         {
-            return false;
+            return SaveResult.CodeInUse;
+        }
+
+        link.Tag = await db.Tags.SingleOrDefaultAsync(t => t.Id == request.TagId);
+        if (request.TagId is not null && link.Tag is null)
+        {
+            return SaveResult.UnknownTag;
         }
 
         link.TargetUrl = request.TargetUrl!;
         link.Title = request.Title ?? new Uri(request.TargetUrl!).Host;
         link.ExpiresAt = request.ExpiresAt?.ToUniversalTime();
         link.ClickLimit = request.ClickLimit;
-        link.Tag = request.Tag is null
-            ? null
-            : await db.Tags.SingleOrDefaultAsync(t => t.Name == request.Tag) ?? new Tag { Name = request.Tag };
 
         try
         {
@@ -135,16 +129,12 @@ public class LinkService(PiccinoDbContext db)
         catch (DbUpdateException exception)
             when (exception.InnerException is SqliteException { SqliteExtendedErrorCode: UniqueConstraintError })
         {
-            return false;
+            return SaveResult.CodeInUse;
         }
 
-        await DeleteUnusedTagsAsync();
         await transaction.CommitAsync();
-        return true;
+        return SaveResult.Saved;
     }
-
-    private Task<int> DeleteUnusedTagsAsync() =>
-        db.Tags.Where(t => !db.ShortLinks.Any(l => l.TagId == t.Id)).ExecuteDeleteAsync();
 
     private async Task<string> GenerateCodeAsync()
     {

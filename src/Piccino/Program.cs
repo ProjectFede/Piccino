@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -12,10 +13,12 @@ var databasePath = builder.Configuration["DatabasePath"] ?? Path.Combine(
 var connectionString = new SqliteConnectionStringBuilder { DataSource = databasePath }.ToString();
 
 builder.Services.AddControllers()
-    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(
+        new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: false)));
 builder.Services.AddOpenApi();
 builder.Services.AddDbContext<PiccinoDbContext>(options => options.UseSqlite(connectionString));
 builder.Services.AddScoped<LinkService>();
+builder.Services.AddScoped<TagService>();
 
 var app = builder.Build();
 

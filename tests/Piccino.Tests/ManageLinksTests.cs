@@ -7,14 +7,16 @@ namespace Piccino.Tests;
 public class ManageLinksTests : ApiTest
 {
     private Task<HttpResponseMessage> PutAsync(int id, LinkRequest request) =>
-        Client.PutAsJsonAsync($"/api/links/{id}", request);
+        Client.PutAsJsonAsync($"/api/links/{id}", request, Json);
 
     [Fact]
     public async Task Filters_by_search_status_and_tag()
     {
-        await CreateAsync(Request("gh", "https://github.com", "Il mio GitHub", "lavoro"));
-        await CreateAsync(Request("docs", "https://learn.microsoft.com", "Sconto 100%", "studio"));
-        await CreateAsync(Request("old", "https://store.example.com", "Offerta", "studio", DateTime.UtcNow.AddDays(-1)));
+        var work = await CreateTagAsync("lavoro");
+        var study = await CreateTagAsync("studio");
+        await CreateAsync(Request("gh", "https://github.com", "Il mio GitHub", work));
+        await CreateAsync(Request("docs", "https://learn.microsoft.com", "Sconto 100%", study));
+        await CreateAsync(Request("old", "https://store.example.com", "Offerta", study, DateTime.UtcNow.AddDays(-1)));
 
         Assert.Equal(["old", "docs", "gh"], await GetCodesAsync());
         Assert.Equal(["gh"], await GetCodesAsync("?search=github"));
@@ -28,10 +30,11 @@ public class ManageLinksTests : ApiTest
     [Fact]
     public async Task Updates_link_and_keeps_code_and_clicks()
     {
-        var link = await CreateAsync(Request("gh", tag: "lavoro", clickLimit: 5));
+        var link = await CreateAsync(Request("gh", tagId: await CreateTagAsync("lavoro"), clickLimit: 5));
+        var study = await CreateTagAsync("studio");
         await Client.GetAsync("/gh");
 
-        var response = await PutAsync(link.Id, Request(url: "https://github.com", title: "GitHub", tag: "studio"));
+        var response = await PutAsync(link.Id, Request(url: "https://github.com", title: "GitHub", tagId: study));
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         link = await GetAsync(link.Id);
@@ -46,7 +49,7 @@ public class ManageLinksTests : ApiTest
     [Fact]
     public async Task Update_removes_tag()
     {
-        var link = await CreateAsync(Request("gh", tag: "lavoro"));
+        var link = await CreateAsync(Request("gh", tagId: await CreateTagAsync("lavoro")));
 
         await PutAsync(link.Id, Request());
 
@@ -66,18 +69,9 @@ public class ManageLinksTests : ApiTest
     }
 
     [Fact]
-    public async Task Links_share_tag_ignoring_case()
-    {
-        var first = await CreateAsync(Request("a", tag: "lavoro"));
-        var second = await CreateAsync(Request("b", tag: "LAVORO"));
-
-        Assert.Equal(first.Tag, second.Tag);
-    }
-
-    [Fact]
     public async Task Deletes_link()
     {
-        var link = await CreateAsync(Request("gh", tag: "lavoro"));
+        var link = await CreateAsync(Request("gh"));
         await Client.GetAsync("/gh");
 
         var response = await Client.DeleteAsync($"/api/links/{link.Id}");
