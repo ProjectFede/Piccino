@@ -1,10 +1,17 @@
 import * as api from './api.js';
 import { element, icon, showError, showToast } from './dom.js';
 import { linkDetail, linkRow, sparklineScale } from './links.js';
-import { tagDot, tagItems } from './tags.js';
+import { colorPicker, tagDot, tagItems, tagRow, unusedColor } from './tags.js';
 
 const byId = id => document.getElementById(id);
 const createForm = byId('create-form');
+const editDialog = byId('edit-dialog');
+const editForm = byId('edit-form');
+const tagsDialog = byId('tags-dialog');
+const tagForm = byId('tag-form');
+const deleteDialog = byId('delete-dialog');
+const qrDialog = byId('qr-dialog');
+const qrImage = byId('qr-image');
 const menu = byId('menu');
 const detail = byId('detail');
 
@@ -36,6 +43,9 @@ let tagId = null;
 let search = '';
 let sort = sorts.find(item => item.value === localStorage.getItem('sort')) ?? sorts[0];
 let createTagId = null;
+let editTagId = null;
+let openLink = null;
+let confirmDelete = null;
 let menuButton = null;
 
 function visibleLinks() {
@@ -71,14 +81,31 @@ function renderFilters() {
 function renderTagPickers() {
   const known = id => (tags.some(tag => tag.id === id) ? id : null);
   createTagId = known(createTagId);
+  editTagId = known(editTagId);
 
-  for (const [button, id] of [[byId('create-tag'), createTagId]]) {
+  for (const [button, id] of [[byId('create-tag'), createTagId], [byId('edit-tag'), editTagId]]) {
     const tag = tags.find(item => item.id === id);
     button.replaceChildren(
       tagDot(tag?.color ?? ''),
       element('span', { class: 'picker-label' }, tag?.name ?? 'Nessuno'),
       icon('chevron'));
   }
+}
+
+function renderTags() {
+  byId('tag-list').replaceChildren(...tags.map(tag => tagRow(tag, {
+    onSave: value => submit(tagsDialog, null, async () => {
+      await api.updateTag(tag.id, value);
+      await refresh();
+    }),
+    onDelete: () => submit(tagsDialog, null, async () => {
+      await api.deleteTag(tag.id);
+      await refresh();
+      showToast(`Tag ${tag.name} eliminato`);
+    })
+  })));
+  byId('no-tags').hidden = tags.length > 0;
+  byId('new-tag-color').replaceChildren(colorPicker('color', unusedColor(tags)));
 }
 
 function render() {
@@ -107,7 +134,12 @@ function render() {
 
   detail.hidden = !selected;
   detail.replaceChildren(...(selected ? linkDetail(selected, {
-    onCopy: () => copy(selected)
+    onCopy: () => copy(selected),
+    onEdit: () => showEdit(selected),
+    onQr: () => showQr(selected),
+    onDelete: () => showDelete(selected),
+    onToggleLimit: () => toggle(selected, 'clickLimit', 'Limite di clic rimosso'),
+    onToggleExpiry: () => toggle(selected, 'expiresAt', 'Scadenza rimossa')
   }) : []));
 
   restoreFocus(focusedKey);
@@ -134,6 +166,7 @@ async function refresh() {
   const focusedKey = document.activeElement?.dataset.key;
   render();
   renderTagPickers();
+  renderTags();
   restoreFocus(focusedKey);
 }
 
@@ -153,7 +186,10 @@ function select(link) {
 
 function linkActions(link) {
   return [
-    { label: 'Copia link', icon: 'copy', run: () => copy(link) }
+    { label: 'Copia link', icon: 'copy', run: () => copy(link) },
+    { label: 'Modifica', icon: 'edit', run: () => showEdit(link) },
+    { label: 'Mostra QR', icon: 'qr', run: () => showQr(link) },
+    { label: 'Elimina', icon: 'delete', className: 'delete', run: () => showDelete(link) }
   ];
 }
 
@@ -200,6 +236,94 @@ async function copy(link) {
   }
 }
 
+function localDateTime(value) {
+  const date = new Date(value);
+  return new Date(date - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+}
+
+function showEdit(link, focus = 'targetUrl') {
+  openLink = link;
+  byId('edit-title').textContent = `Modifica /${link.code}`;
+  openEditDialog(link, focus);
+}
+
+function openEditDialog(link, focus) {
+  editTagId = link.tag?.id ?? null;
+  const fields = editForm.elements;
+  fields.targetUrl.value = link.targetUrl;
+  fields.code.value = link.code;
+  fields.title.value = link.title;
+  fields.clickLimit.value = link.clickLimit ?? '';
+  fields.expiresAt.value = link.expiresAt ? localDateTime(link.expiresAt) : '';
+  renderTagPickers();
+  showError(editForm, null);
+  editDialog.showModal();
+  fields[focus].focus();
+}
+
+function showTags() {
+  showError(tagsDialog, null);
+  tagForm.reset();
+  renderTags();
+  tagsDialog.showModal();
+  tagForm.elements.name.focus();
+}
+
+async function showQr(link) {
+  byId('qr-title').textContent = `QR code di /${link.code}`;
+  qrImage.alt = `QR code di ${link.targetUrl}`;
+  qrImage.hidden = true;
+  showError(qrDialog, null);
+  qrDialog.showModal();
+
+  try {
+    const image = await api.getQrCode(link.id);
+    URL.revokeObjectURL(qrImage.src);
+    qrImage.src = URL.createObjectURL(image);
+    qrImage.hidden = false;
+  } catch (error) {
+    showError(qrDialog, error.message);
+  }
+}
+
+function askDelete({ title, text, button, run }) {
+  confirmDelete = run;
+  byId('delete-title').textContent = title;
+  byId('delete-text').textContent = text;
+  byId('delete-confirm').textContent = button;
+  showError(deleteDialog, null);
+  deleteDialog.showModal();
+}
+
+function showDelete(link) {
+  askDelete({
+    title: `Eliminare /${link.code}?`,
+    text: 'Il link e i suoi clic verranno eliminati per sempre.',
+    button: 'Elimina',
+    run: async () => {
+      await api.deleteLink(link.id);
+      deleteDialog.close();
+      await refresh();
+      showToast(`Link /${link.code} eliminato`);
+    }
+  });
+}
+
+async function toggle(link, field, message) {
+  if (link[field] === null) {
+    showEdit(link, field);
+    return;
+  }
+
+  try {
+    await api.updateLink(link.id, { ...link, tagId: link.tag?.id, [field]: null });
+    await refresh();
+    showToast(message);
+  } catch (error) {
+    showToast(error.message, true);
+  }
+}
+
 async function submit(container, button, action) {
   showError(container, null);
   if (button) {
@@ -234,6 +358,52 @@ createForm.addEventListener('submit', event => {
   });
 });
 
+editForm.addEventListener('submit', event => {
+  event.preventDefault();
+  submit(editForm, event.submitter, async () => {
+    const fields = editForm.elements;
+    if (fields.clickLimit.validity.badInput || fields.clickLimit.validity.stepMismatch) {
+      throw new Error('Il limite di clic deve essere un numero intero.');
+    }
+    if (fields.expiresAt.validity.badInput) {
+      throw new Error('Completa la data e l’ora di scadenza.');
+    }
+
+    const values = {
+      targetUrl: fields.targetUrl.value,
+      code: fields.code.value,
+      title: fields.title.value,
+      tagId: editTagId,
+      clickLimit: fields.clickLimit.value ? Number(fields.clickLimit.value) : null,
+      expiresAt: fields.expiresAt.value ? new Date(fields.expiresAt.value).toISOString() : null
+    };
+    const link = await api.updateLink(openLink.id, values);
+    selectedId = link.id;
+    editDialog.close();
+    await refresh();
+    showToast(`Link /${link.code} salvato`);
+  });
+});
+
+tagForm.addEventListener('submit', event => {
+  event.preventDefault();
+  submit(tagsDialog, event.submitter, async () => {
+    const { name, color } = tagForm.elements;
+    const tag = await api.createTag({ name: name.value, color: color.value });
+    tagForm.reset();
+    await refresh();
+    if (editDialog.open) {
+      editTagId = tag.id;
+      renderTagPickers();
+    }
+    name.focus();
+  });
+});
+
+byId('delete-confirm').addEventListener('click', event => {
+  submit(deleteDialog, event.currentTarget, confirmDelete);
+});
+
 byId('reset-filters').addEventListener('click', () => {
   resetFilters();
   render();
@@ -243,7 +413,12 @@ byId('reset-filters').addEventListener('click', () => {
 byId('create-tag').addEventListener('click', event => showMenu(event.currentTarget, tagItems(tags, createTagId, id => {
   createTagId = id;
   renderTagPickers();
-})));
+}, showTags)));
+
+byId('edit-tag').addEventListener('click', event => showMenu(event.currentTarget, tagItems(tags, editTagId, id => {
+  editTagId = id;
+  renderTagPickers();
+}, showTags)));
 
 byId('sort').addEventListener('click', event => showMenu(event.currentTarget, sorts.map(item => ({
   label: item.label,
@@ -274,6 +449,9 @@ menu.addEventListener('keydown', event => {
     items.at((items.indexOf(document.activeElement) + step) % items.length).focus();
   }
 });
+
+document.querySelectorAll('[data-close]').forEach(button =>
+  button.addEventListener('click', () => button.closest('dialog').close()));
 
 byId('search').addEventListener('input', event => {
   search = event.target.value;

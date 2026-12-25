@@ -23,8 +23,14 @@ const json = async (...request) => (await send(...request)).json();
 
 export const getLinks = () => json('/links');
 export const createLink = link => json('/links', 'POST', link);
+export const updateLink = (id, link) => json(`/links/${id}`, 'PUT', link);
+export const deleteLink = id => send(`/links/${id}`, 'DELETE');
+export const getQrCode = async id => (await send(`/links/${id}/qr`)).blob();
 
 export const getTags = () => json('/tags');
+export const createTag = tag => json('/tags', 'POST', tag);
+export const updateTag = (id, tag) => json(`/tags/${id}`, 'PUT', tag);
+export const deleteTag = id => send(`/tags/${id}`, 'DELETE');
 
 export const canCreateShortcut = () => json('/shortcut');
 export const createShortcut = () => send('/shortcut', 'PUT');

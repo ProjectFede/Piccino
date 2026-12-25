@@ -154,12 +154,21 @@ export function linkRow(link, { selected, scale, onSelect, onMenu }) {
     }, icon('more')));
 }
 
-function setting(label, description) {
+function setting(label, description, active, onToggle, key) {
   return element('div', { class: 'setting' },
-    element('div', {}, element('span', {}, label), element('span', { class: 'muted' }, description)));
+    element('div', {}, element('span', {}, label), element('span', { class: 'muted' }, description)),
+    element('button', {
+      type: 'button',
+      class: 'switch',
+      role: 'switch',
+      'aria-checked': String(active),
+      'aria-label': label,
+      'data-key': key,
+      onclick: onToggle
+    }));
 }
 
-export function linkDetail(link, { onCopy }) {
+export function linkDetail(link, { onCopy, onEdit, onQr, onDelete, onToggleLimit, onToggleExpiry }) {
   const { title, url } = names(link);
   const hasLimit = link.clickLimit !== null;
   const hasExpiry = link.expiresAt !== null;
@@ -176,19 +185,28 @@ export function linkDetail(link, { onCopy }) {
     element('div', { class: 'detail-top' }, codeLink(link, true), tagPill(link)),
     link.isActive ? null : element('p', { class: 'notice' }, icon('alert'), element('span', {},
       isPastExpiry(link)
-        ? 'Scaduto: non si apre più'
-        : 'Esaurito: non si apre più')),
+        ? 'Scaduto: togli la scadenza per riattivarlo'
+        : 'Esaurito: togli il limite per riattivarlo')),
     element('div', {},
       element('h2', { class: url ? null : 'url' }, title),
       url ? element('p', { class: 'muted url' }, url) : null),
     chart(link),
     element('div', {},
       setting('Limite di clic',
-        hasLimit ? `${link.clickCount} su ${link.clickLimit} usati` : 'Nessun limite'),
+        hasLimit ? `${link.clickCount} su ${link.clickLimit} usati` : 'Nessun limite',
+        hasLimit, onToggleLimit, 'toggle-limit'),
       progress),
     setting('Scadenza',
-      hasExpiry ? expiry : 'Non scade'),
+      hasExpiry ? expiry : 'Non scade',
+      hasExpiry, onToggleExpiry, 'toggle-expiry'),
     element('div', { class: 'detail-actions' },
-      element('button', { type: 'button', class: 'box button accent', 'data-key': 'copy', onclick: onCopy }, icon('copy'), 'Copia'))
+      element('button', { type: 'button', class: 'box button accent', 'data-key': 'copy', onclick: onCopy }, icon('copy'), 'Copia'),
+      element('button', { type: 'button', class: 'box button', 'data-key': 'edit', onclick: onEdit }, icon('edit'), 'Modifica'),
+      element('button', {
+        type: 'button', class: 'box button', 'aria-label': 'Mostra QR', title: 'Mostra QR', 'data-key': 'qr', onclick: onQr
+      }, icon('qr')),
+      element('button', {
+        type: 'button', class: 'box button delete', 'aria-label': 'Elimina', title: 'Elimina', 'data-key': 'delete', onclick: onDelete
+      }, icon('delete')))
   ].filter(Boolean);
 }
