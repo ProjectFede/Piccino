@@ -12,26 +12,26 @@ public class ManageLinksTests : ApiTest
     [Fact]
     public async Task Filters_by_search_status_and_tag()
     {
-        var work = await CreateTagAsync("lavoro");
-        var study = await CreateTagAsync("studio");
-        await CreateAsync(Request("gh", "https://github.com", "Il mio GitHub", work));
-        await CreateAsync(Request("docs", "https://learn.microsoft.com", "Sconto 100%", study));
-        await CreateAsync(Request("old", "https://store.example.com", "Offerta", study, DateTime.UtcNow.AddDays(-1)));
+        var work = await CreateTagAsync("work");
+        var study = await CreateTagAsync("study");
+        await CreateAsync(Request("gh", "https://github.com", "My GitHub", work));
+        await CreateAsync(Request("docs", "https://learn.microsoft.com", "100% off", study));
+        await CreateAsync(Request("old", "https://store.example.com", "Offer", study, DateTime.UtcNow.AddDays(-1)));
 
         Assert.Equal(["old", "docs", "gh"], await GetCodesAsync());
         Assert.Equal(["gh"], await GetCodesAsync("?search=github"));
         Assert.Equal(["docs"], await GetCodesAsync("?search=%25"));
         Assert.Equal(["docs", "gh"], await GetCodesAsync("?status=active"));
         Assert.Equal(["old"], await GetCodesAsync("?status=expired"));
-        Assert.Equal(["old", "docs"], await GetCodesAsync("?tag=STUDIO"));
-        Assert.Equal(["docs"], await GetCodesAsync("?tag=studio&status=active"));
+        Assert.Equal(["old", "docs"], await GetCodesAsync("?tag=STUDY"));
+        Assert.Equal(["docs"], await GetCodesAsync("?tag=study&status=active"));
     }
 
     [Fact]
     public async Task Updates_link_and_keeps_code_and_clicks()
     {
-        var link = await CreateAsync(Request("gh", tagId: await CreateTagAsync("lavoro"), clickLimit: 5));
-        var study = await CreateTagAsync("studio");
+        var link = await CreateAsync(Request("gh", tagId: await CreateTagAsync("work"), clickLimit: 5));
+        var study = await CreateTagAsync("study");
         await Client.GetAsync("/gh");
 
         var response = await PutAsync(link.Id, Request(url: "https://github.com", title: "GitHub", tagId: study));
@@ -41,7 +41,7 @@ public class ManageLinksTests : ApiTest
         Assert.Equal("gh", link.Code);
         Assert.Equal("https://github.com", link.TargetUrl);
         Assert.Equal("GitHub", link.Title);
-        Assert.Equal("studio", link.Tag?.Name);
+        Assert.Equal("study", link.Tag?.Name);
         Assert.Null(link.ClickLimit);
         Assert.Equal(1, link.ClickCount);
     }
@@ -49,7 +49,7 @@ public class ManageLinksTests : ApiTest
     [Fact]
     public async Task Update_removes_tag()
     {
-        var link = await CreateAsync(Request("gh", tagId: await CreateTagAsync("lavoro")));
+        var link = await CreateAsync(Request("gh", tagId: await CreateTagAsync("work")));
 
         await PutAsync(link.Id, Request());
 

@@ -24,13 +24,13 @@ public class RedirectTests : ApiTest
     [Fact]
     public async Task Redirects_to_url_with_non_ascii_characters()
     {
-        await CreateAsync(Request("citta", "https://città.example/perché?q=è"));
+        await CreateAsync(Request("cafe", "https://café.example/déjà?q=é"));
 
-        var response = await Client.GetAsync("/citta");
+        var response = await Client.GetAsync("/cafe");
 
         Assert.Equal(HttpStatusCode.Found, response.StatusCode);
         Assert.Equal(
-            "https://xn--citt-3na.example/perch%C3%A9?q=%C3%A8",
+            "https://xn--caf-dma.example/d%C3%A9j%C3%A0?q=%C3%A9",
             response.Headers.GetValues("Location").Single());
     }
 
