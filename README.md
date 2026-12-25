@@ -1,73 +1,99 @@
 # Piccino
 
-Un gestore personale di link brevi che gira solo sul tuo computer.
-Scrivi `localhost:5211/gh` e si apre il tuo GitHub.
+**English** · [Italiano](README.it.md)
 
-![Creazione di un link, QR code, filtro per tag e tema scuro](assets/piccino.gif)
+A personal short link manager that runs only on your computer.
+Type `localhost:5211/gh` and your GitHub opens.
 
-## Avvio
+![Creating a link, QR code, tag filter and dark theme](assets/piccino.gif)
 
-Serve [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
+> The interface is in Italian.
 
-1. Scarica il progetto:
+## Why it's useful
+
+Some pages you open every day have addresses you can't remember: a repository, a ticket board, a shared document, an admin page. You end up searching for them in your history, in old chats or among hundreds of bookmarks.
+
+With Piccino you give each one a short name and type it in the address bar. For example:
+
+| You type | It opens |
+| --- | --- |
+| `localhost:5211/board` | your team's ticket board, with the filters already applied |
+| `localhost:5211/timesheet` | the timesheet you fill in every Friday |
+| `localhost:5211/router` | your router's settings page |
+| `localhost:5211/train` | the timetable of the train you take to work |
+
+It also helps when:
+
+- **An address changes.** Update it once: the short name stays the same in your notes and in your memory.
+- **A link is only needed for a while.** Give an offer or an event an expiry date and it stops opening when it's over.
+- **You need a page on your phone.** Scan its QR code: it contains the original address, so it works away from your computer too.
+- **You want to tidy up.** The statistics show which links you really use and which you never open.
+
+Short links work only on your computer, while Piccino is running. To share a page, send the original address or its QR code.
+
+## Getting started
+
+You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
+
+1. Download the project:
 
    ```powershell
    git clone https://github.com/ProjectFede/Piccino.git
    cd Piccino
    ```
 
-2. Avvialo:
+2. Run it:
 
    ```powershell
    dotnet run --project src/Piccino
    ```
 
-3. Apri [localhost:5211](http://localhost:5211).
+3. Open [localhost:5211](http://localhost:5211).
 
-Per spegnerlo premi `Ctrl+C` nel terminale. Il database si crea da solo al primo avvio.
+Press `Ctrl+C` in the terminal to stop it. The database is created automatically on first run.
 
-## Cosa fa
+## Features
 
-- **Nomi brevi** scelti da te o ricavati dal sito: `github.com` diventa `/github`.
-- **Statistiche** con i clic degli ultimi 30 giorni.
-- **Scadenza e limite di clic**, da attivare solo sui link che vuoi.
-- **Tag colorati**, ricerca, filtri e ordinamento.
-- **Selezione multipla** per eliminare più link o cambiarne il tag insieme.
-- **QR code** con l'indirizzo originale, da leggere con il telefono.
-- **Pulsante per i preferiti** che salva la pagina che stai guardando.
-- **Icona sul desktop** (solo Windows).
-- **Tema chiaro e scuro**, con una pagina che si adatta alla finestra.
+- **Short names** chosen by you or taken from the site: `github.com` becomes `/github`.
+- **Statistics** with the clicks of the last 30 days.
+- **Expiry date and click limit**, only on the links you want.
+- **Coloured tags**, search, filters and sorting.
+- **Multiple selection** to delete several links or change their tag at once.
+- **QR code** with the original address, to scan with your phone.
+- **Bookmarks bar button** that saves the page you are viewing.
+- **Desktop icon** (Windows only).
+- **Light and dark theme**, on a page that adapts to the window.
 
-## Scelte tecniche
+## Technical choices
 
-ASP.NET Core con controller, Entity Framework Core con SQLite, xUnit. Il frontend è in HTML, CSS e JavaScript, senza framework e senza passaggi di build.
+ASP.NET Core with controllers, Entity Framework Core with SQLite, xUnit. The frontend is plain HTML, CSS and JavaScript, with no framework and no build step.
 
-- **Clic contati nel database.** Contatore e limite si controllano con un solo aggiornamento atomico: due clic nello stesso istante non si perdono e il limite non si supera.
-- **Nomi unici garantiti dal database.** Un indice unico, che non distingue maiuscole e minuscole, blocca i doppioni anche quando due richieste arrivano insieme.
-- **Redirect 302 senza cache.** Ogni apertura passa da Piccino, quindi viene contata. Un link inesistente risponde 404, uno scaduto 410.
-- **Operazioni multiple tutto o niente.** Se uno dei link selezionati non esiste più, non cambia nulla.
-- **Solo indirizzi `http` e `https`.** I dati inseriti non diventano mai HTML nella pagina.
-- **Test su SQLite vero**, non su un database simulato, comprese le richieste contemporanee.
+- **Clicks counted in the database.** Counter and limit are checked in a single atomic update: two clicks at the same moment are both counted, and the limit is never exceeded.
+- **Unique names guaranteed by the database.** A case-insensitive unique index blocks duplicates even when two requests arrive together.
+- **302 redirects without caching.** Every visit goes through Piccino, so it is counted. A missing link returns 404, an expired one 410.
+- **All-or-nothing bulk operations.** If one of the selected links no longer exists, nothing changes.
+- **Only `http` and `https` addresses.** What you enter never becomes HTML in the page.
+- **Tests on real SQLite**, not on a simulated database, including concurrent requests.
 
-## Dati e privacy
+## Data and privacy
 
-Piccino risponde solo su `localhost` e non usa servizi esterni, account o tracciamento. Su Windows i link sono in `%LOCALAPPDATA%\Piccino\piccino.db`: per fare un backup, spegni Piccino e copia quel file.
+Piccino answers only on `localhost` and uses no external services, accounts or tracking. On Windows your links are stored in `%LOCALAPPDATA%\Piccino\piccino.db`: to back them up, stop Piccino and copy that file.
 
-## Sviluppo
+## Development
 
 ```powershell
 dotnet build
 dotnet test
 ```
 
-Con l'app avviata, l'API si può provare su [localhost:5211/scalar](http://localhost:5211/scalar).
+While the app is running, you can try the API at [localhost:5211/scalar](http://localhost:5211/scalar).
 
 ```text
-src/Piccino           applicazione e API
-src/Piccino/wwwroot   pagina web
-tests/Piccino.Tests   test
+src/Piccino           application and API
+src/Piccino/wwwroot   web page
+tests/Piccino.Tests   tests
 ```
 
-## Licenza
+## License
 
-[MIT](LICENSE). Il font [Space Grotesk](https://github.com/floriankarsten/space-grotesk) è distribuito con licenza [SIL Open Font License](src/Piccino/wwwroot/fonts/OFL.txt).
+[MIT](LICENSE). The [Space Grotesk](https://github.com/floriankarsten/space-grotesk) font is distributed under the [SIL Open Font License](src/Piccino/wwwroot/fonts/OFL.txt).
