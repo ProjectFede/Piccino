@@ -1,0 +1,108 @@
+# Piccino
+
+[English](README.md) · **Italiano**
+
+Un gestore personale di link brevi che gira solo sul tuo computer.
+Scrivi `localhost:5211/gh` e si apre il tuo GitHub.
+
+![Creazione di un link, QR code, filtro per tag e tema scuro](assets/piccino.gif)
+
+> L'interfaccia è in inglese.
+
+## A cosa serve
+
+Alcune pagine che apri ogni giorno hanno indirizzi impossibili da ricordare: una repository, una bacheca di ticket, un documento condiviso, un pannello di gestione. Finisci per cercarle nella cronologia, nelle vecchie chat o tra centinaia di preferiti.
+
+Con Piccino dai a ognuna un nome breve e lo scrivi nella barra degli indirizzi. Per esempio:
+
+| Scrivi | Si apre |
+| --- | --- |
+| `localhost:5211/ticket` | la bacheca dei ticket del tuo team, con i filtri già applicati |
+| `localhost:5211/ore` | il foglio ore da compilare ogni venerdì |
+| `localhost:5211/router` | la pagina di configurazione del router |
+| `localhost:5211/treno` | l'orario del treno che prendi per andare al lavoro |
+
+Piccino è per chi lo installa: i nomi brevi funzionano solo sul tuo computer, mentre l'app è avviata. Non serve a creare link da mandare ad altri.
+
+Puoi anche:
+
+- **Aggiornare un indirizzo che cambia.** Lo correggi una volta e continui a scrivere lo stesso nome.
+- **Dare una scadenza** ai link che ti servono per poco, come quelli di un corso: dopo la data scelta non si aprono più.
+- **Passare una pagina al tuo telefono.** Il QR code contiene l'indirizzo originale e non quello breve, quindi il telefono la apre anche senza Piccino.
+- **Fare ordine.** Le statistiche mostrano quali link usi davvero e quali non apri mai.
+
+## Avvio
+
+### App per Windows
+
+1. Scarica lo zip dall'[ultima release](https://github.com/ProjectFede/Piccino/releases/latest) ed estrailo.
+2. Apri `Piccino.exe`: la pagina si apre nel browser. Non serve installare .NET.
+
+Per spegnerlo chiudi la finestra di Piccino. L'app non è firmata, quindi la prima volta Windows può mostrare un avviso.
+
+### Dal codice
+
+Serve [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
+
+1. Scarica il progetto:
+
+   ```powershell
+   git clone https://github.com/ProjectFede/Piccino.git
+   cd Piccino
+   ```
+
+2. Avvialo:
+
+   ```powershell
+   dotnet run --project src/Piccino
+   ```
+
+3. Apri [localhost:5211](http://localhost:5211).
+
+Per spegnerlo premi `Ctrl+C` nel terminale. Il database si crea da solo al primo avvio.
+
+## Cosa fa
+
+- **Nomi brevi** scelti da te o ricavati dal sito: `github.com` diventa `/github`.
+- **Statistiche** con i clic degli ultimi 30 giorni.
+- **Scadenza e limite di clic**, da attivare solo sui link che vuoi.
+- **Tag colorati**, ricerca, filtri e ordinamento.
+- **Selezione multipla** per eliminare più link o cambiarne il tag insieme.
+- **QR code** con l'indirizzo originale, da leggere con il telefono.
+- **Pulsante per i preferiti** che salva la pagina che stai guardando.
+- **Icona sul desktop** (solo Windows).
+- **Tema chiaro e scuro**, con una pagina che si adatta alla finestra.
+
+## Scelte tecniche
+
+ASP.NET Core con controller, Entity Framework Core con SQLite, xUnit. Il frontend è in HTML, CSS e JavaScript, senza framework e senza passaggi di build.
+
+- **Clic contati nel database.** Contatore e limite si controllano con un solo aggiornamento atomico: due clic nello stesso istante non si perdono e il limite non si supera.
+- **Nomi unici garantiti dal database.** Un indice unico, che non distingue maiuscole e minuscole, blocca i doppioni anche quando due richieste arrivano insieme.
+- **Redirect 302 senza cache.** Ogni apertura passa da Piccino, quindi viene contata. Un link inesistente risponde 404, uno scaduto 410.
+- **Operazioni multiple tutto o niente.** Se uno dei link selezionati non esiste più, non cambia nulla.
+- **Solo indirizzi `http` e `https`.** I dati inseriti non diventano mai HTML nella pagina.
+- **Test su SQLite vero**, non su un database simulato, comprese le richieste contemporanee.
+
+## Dati e privacy
+
+Piccino risponde solo su `localhost` e non usa servizi esterni, account o tracciamento. Su Windows i link sono in `%LOCALAPPDATA%\Piccino\piccino.db`: per fare un backup, spegni Piccino e copia quel file.
+
+## Sviluppo
+
+```powershell
+dotnet build
+dotnet test
+```
+
+Con l'app avviata, l'API si può provare su [localhost:5211/scalar](http://localhost:5211/scalar).
+
+```text
+src/Piccino           applicazione e API
+src/Piccino/wwwroot   pagina web
+tests/Piccino.Tests   test
+```
+
+## Licenza
+
+[MIT](LICENSE). Il font [Space Grotesk](https://github.com/floriankarsten/space-grotesk) è distribuito con licenza [SIL Open Font License](src/Piccino/wwwroot/fonts/OFL.txt).
