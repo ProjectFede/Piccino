@@ -46,6 +46,20 @@ public class LinksController(LinkService links) : ControllerBase
             : SaveError(result, link.Code);
     }
 
+    [HttpPost("delete")]
+    public async Task<IActionResult> DeleteMany(DeleteLinksRequest request)
+    {
+        var result = await links.DeleteManyAsync(request.Ids!);
+        return result == SaveResult.Saved ? NoContent() : SaveError(result);
+    }
+
+    [HttpPut("tag")]
+    public async Task<IActionResult> ChangeTag(ChangeTagRequest request)
+    {
+        var result = await links.ChangeTagAsync(request.Ids!, request.TagId);
+        return result == SaveResult.Saved ? NoContent() : SaveError(result);
+    }
+
     [HttpPut("{id:int}")]
     public async Task<ActionResult<LinkResponse>> Update(int id, LinkRequest request)
     {
@@ -72,12 +86,16 @@ public class LinksController(LinkService links) : ControllerBase
         return NoContent();
     }
 
-    private ObjectResult SaveError(SaveResult result, string code) => result switch
+    private ObjectResult SaveError(SaveResult result, string? code = null) => result switch
     {
         SaveResult.UnknownTag => Problem(
             statusCode: StatusCodes.Status400BadRequest,
             title: "Tag inesistente",
             detail: "Il tag scelto non esiste più. Scegline un altro."),
+        SaveResult.UnknownLink => Problem(
+            statusCode: StatusCodes.Status404NotFound,
+            title: "Link inesistente",
+            detail: "Un link selezionato non esiste più, quindi non è cambiato niente. Riprova."),
         _ => Problem(
             statusCode: StatusCodes.Status409Conflict,
             title: "Nome già in uso",

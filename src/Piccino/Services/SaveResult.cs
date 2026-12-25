@@ -4,5 +4,6 @@ public enum SaveResult
 {
     Saved,
     CodeInUse,
-    UnknownTag
+    UnknownTag,
+    UnknownLink
 }

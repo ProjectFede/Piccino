@@ -65,6 +65,39 @@ public class LinkService(PiccinoDbContext db)
 
     public Task DeleteAsync(ShortLink link) => db.ShortLinks.Where(l => l.Id == link.Id).ExecuteDeleteAsync();
 
+    public async Task<SaveResult> DeleteManyAsync(int[] ids)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync();
+        var deleted = await db.ShortLinks.Where(l => ids.Contains(l.Id)).ExecuteDeleteAsync();
+        if (deleted != ids.Distinct().Count())
+        {
+            return SaveResult.UnknownLink;
+        }
+
+        await transaction.CommitAsync();
+        return SaveResult.Saved;
+    }
+
+    public async Task<SaveResult> ChangeTagAsync(int[] ids, int? tagId)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync();
+        if (tagId is not null && !await db.Tags.AnyAsync(t => t.Id == tagId))
+        {
+            return SaveResult.UnknownTag;
+        }
+
+        var updated = await db.ShortLinks
+            .Where(l => ids.Contains(l.Id))
+            .ExecuteUpdateAsync(s => s.SetProperty(l => l.TagId, tagId));
+        if (updated != ids.Distinct().Count())
+        {
+            return SaveResult.UnknownLink;
+        }
+
+        await transaction.CommitAsync();
+        return SaveResult.Saved;
+    }
+
     public async Task<ClickResult> RegisterClickAsync(string code)
     {
         var link = await db.ShortLinks.AsNoTracking().SingleOrDefaultAsync(l => l.Code == code);
