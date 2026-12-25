@@ -539,10 +539,17 @@ byId('search').addEventListener('input', event => {
   render();
 });
 
+const bookmarkDialog = byId('bookmark-dialog');
 const saveBookmark = byId('save-bookmark');
 saveBookmark.href = `javascript:void open('${location.origin}/%23url='+encodeURIComponent(location.href)+'&title='+encodeURIComponent(document.title),'_blank','noopener')`;
-saveBookmark.addEventListener('click', event => event.preventDefault());
-byId('show-bookmark').addEventListener('click', () => byId('bookmark-dialog').showModal());
+saveBookmark.addEventListener('click', event => {
+  event.preventDefault();
+  showError(bookmarkDialog, 'Qui non basta premerlo: trascinalo sulla barra dei preferiti.');
+});
+byId('show-bookmark').addEventListener('click', () => {
+  showError(bookmarkDialog, null);
+  bookmarkDialog.showModal();
+});
 
 function openSharedPage() {
   const page = new URLSearchParams(location.hash.slice(1));
@@ -597,4 +604,5 @@ addEventListener('focus', () => {
 
 renderTheme();
 refresh().then(openSharedPage);
+addEventListener('hashchange', openSharedPage);
 api.canCreateShortcut().then(canCreate => { shortcutButton.hidden = !canCreate; }, () => {});
