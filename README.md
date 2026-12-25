@@ -31,6 +31,15 @@ You can also:
 
 ## Getting started
 
+### Windows app
+
+1. Download the zip from the [latest release](https://github.com/ProjectFede/Piccino/releases/latest) and extract it.
+2. Open `Piccino.exe`: the page opens in your browser. You don't need to install .NET.
+
+Close the Piccino window to stop it. The app is not signed, so Windows may show a warning the first time.
+
+### From source
+
 You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
 
 1. Download the project:
