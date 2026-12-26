@@ -26,13 +26,12 @@ public partial record LinkRequest(
             yield return new("Enter a valid address starting with http:// or https://.", [nameof(TargetUrl)]);
         }
 
-        if (Code is not null && !CodePattern().IsMatch(Code))
+        if (Code is not null)
         {
-            yield return new("The short name must have 1 to 30 letters, numbers or hyphens.", [nameof(Code)]);
-        }
-        else if (ReservedCodes.Contains(Code, StringComparer.OrdinalIgnoreCase))
-        {
-            yield return new($"/{Code} is reserved by Piccino. Choose another name.", [nameof(Code)]);
+            foreach (var error in CheckCode(Code, nameof(Code)))
+            {
+                yield return error;
+            }
         }
 
         if (Title?.Length > 200)
@@ -43,6 +42,18 @@ public partial record LinkRequest(
         if (ClickLimit < 1)
         {
             yield return new("The click limit must be at least 1.", [nameof(ClickLimit)]);
+        }
+    }
+
+    public static IEnumerable<ValidationResult> CheckCode(string code, string member)
+    {
+        if (!CodePattern().IsMatch(code))
+        {
+            yield return new("The short name must have 1 to 30 letters, numbers or hyphens.", [member]);
+        }
+        else if (ReservedCodes.Contains(code, StringComparer.OrdinalIgnoreCase))
+        {
+            yield return new($"/{code} is reserved by Piccino. Choose another name.", [member]);
         }
     }
 

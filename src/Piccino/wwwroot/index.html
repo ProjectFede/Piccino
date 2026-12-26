@@ -30,6 +30,14 @@
     <symbol id="icon-tag" viewBox="0 0 24 24"><path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4ZM7.5 7.5h.01"/></symbol>
     <symbol id="icon-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
     <symbol id="icon-bookmark" viewBox="0 0 24 24"><path d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.5.9L13 18.3a2 2 0 0 0-2 0l-4.5 2.6A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2Z"/></symbol>
+    <symbol id="icon-power" viewBox="0 0 24 24"><path d="M12 3v9M6.3 7.3a8 8 0 1 0 11.4 0"/></symbol>
+    <symbol id="icon-group" viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5-9-5ZM3 13l9 5 9-5"/></symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="icon-upload" viewBox="0 0 24 24"><path d="M12 16V5M7 9l5-5 5 5M5 20h14"/></symbol>
+    <symbol id="icon-chart" viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></symbol>
+    <symbol id="icon-paste" viewBox="0 0 24 24"><path d="M9 4h6v3H9ZM15 5h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h3"/></symbol>
+    <symbol id="icon-tools" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4"/></symbol>
+    <symbol id="icon-windows" viewBox="0 0 24 24"><path d="M4 4h6.5v6.5H4ZM13.5 4H20v6.5h-6.5ZM4 13.5h6.5V20H4ZM13.5 13.5H20V20h-6.5Z"/></symbol>
     <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
   </svg>
 
@@ -37,25 +45,40 @@
     <header class="top">
       <h1><span class="logo box"><svg class="icon" aria-hidden="true"><use href="#icon-slash"></use></svg></span>Piccino</h1>
       <div class="top-actions">
+        <button type="button" class="box button accent" id="open-groups" aria-haspopup="menu" aria-expanded="false">
+          <svg class="icon" aria-hidden="true"><use href="#icon-group"></use></svg>
+          Groups
+          <svg class="icon" aria-hidden="true"><use href="#icon-chevron"></use></svg>
+        </button>
         <button type="button" class="box button" id="show-bookmark">
           <svg class="icon" aria-hidden="true"><use href="#icon-bookmark"></use></svg>
           Save to Piccino
         </button>
-        <button type="button" class="box button" id="add-shortcut" hidden>
-          <svg class="icon" aria-hidden="true"><use href="#icon-desktop"></use></svg>
-          Add to desktop
+        <button type="button" class="box button" id="open-tools" aria-haspopup="menu" aria-expanded="false">
+          <svg class="icon" aria-hidden="true"><use href="#icon-tools"></use></svg>
+          Tools
+          <svg class="icon" aria-hidden="true"><use href="#icon-chevron"></use></svg>
         </button>
         <button type="button" class="box button" id="theme-toggle"></button>
+        <button type="button" class="box button danger" id="turn-off" aria-label="Turn off Piccino" title="Turn off Piccino">
+          <svg class="icon" aria-hidden="true"><use href="#icon-power"></use></svg>
+        </button>
       </div>
     </header>
 
     <form class="create" id="create-form" novalidate>
       <div class="field">
         <label for="create-url">Address to open</label>
-        <input class="box input" id="create-url" name="targetUrl" type="url" autocomplete="off" placeholder="https://">
+        <div class="box input prefixed">
+          <input id="create-url" name="targetUrl" type="url" autocomplete="off" placeholder="https://">
+          <button type="button" class="paste" id="paste-url">
+            <svg class="icon" aria-hidden="true"><use href="#icon-paste"></use></svg>
+            Paste
+          </button>
+        </div>
       </div>
       <div class="field">
-        <label for="create-code">Short name</label>
+        <label for="create-code">Short name <span class="optional">(optional)</span></label>
         <label class="box input prefixed" for="create-code">
           <span class="host" aria-hidden="true"></span>
           <input id="create-code" name="code" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="30">
@@ -69,9 +92,10 @@
         <svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>
         Create link
       </button>
-      <p class="hint">Leave the short name empty to use the site's name. You can change it at any time.</p>
       <p class="error box" role="alert" hidden></p>
     </form>
+
+    <nav class="most-used" id="most-used" aria-label="Most used links" hidden></nav>
 
     <div class="toolbar">
       <div class="filters">
@@ -99,11 +123,15 @@
           <svg class="icon" aria-hidden="true"><use href="#icon-tag"></use></svg>
           Change tag
         </button>
+        <button type="button" class="box button" id="bulk-group" aria-haspopup="menu" aria-expanded="false">
+          <svg class="icon" aria-hidden="true"><use href="#icon-group"></use></svg>
+          Add to group
+        </button>
         <button type="button" class="box button delete" id="bulk-delete">
           <svg class="icon" aria-hidden="true"><use href="#icon-delete"></use></svg>
           Delete
         </button>
-        <button type="button" class="box button" id="bulk-cancel">
+        <button type="button" class="box button accent" id="bulk-cancel">
           <svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg>
           Cancel
         </button>
@@ -185,6 +213,75 @@
     <p class="error box" role="alert" hidden></p>
   </dialog>
 
+  <dialog class="box" id="groups-dialog" aria-labelledby="groups-title">
+    <div class="dialog-head">
+      <h2 id="groups-title">Your groups</h2>
+      <button type="button" class="box button close" data-close aria-label="Close" title="Close">
+        <svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg>
+      </button>
+    </div>
+    <p>A group opens several links together. Type its name after <strong class="host"></strong> or choose it from the Groups menu.</p>
+    <ul class="group-list" id="group-list"></ul>
+    <p class="muted" id="no-groups" hidden>You don't have any groups yet.</p>
+    <p class="muted">To fill a group, select some links in the list and press "Add to group".</p>
+    <form id="group-form" novalidate>
+      <input class="box input" name="name" maxlength="30" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="New group, e.g. morning" aria-label="New group name">
+      <button type="submit" class="box button accent">
+        <svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>
+        Add
+      </button>
+    </form>
+    <p class="error box" role="alert" hidden></p>
+  </dialog>
+
+  <dialog class="box" id="import-dialog" aria-labelledby="import-title">
+    <div class="dialog-head">
+      <h2 id="import-title">Import bookmarks</h2>
+      <button type="button" class="box button close" data-close aria-label="Close" title="Close">
+        <svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg>
+      </button>
+    </div>
+    <p>Bring the sites you already have in your browser into Piccino. Your bookmarks stay where they are.</p>
+    <ol class="steps">
+      <li>In Edge or Chrome press <strong>Ctrl + Shift + O</strong>.</li>
+      <li>Open the menu with three dots, choose <strong>Export favorites</strong> or <strong>Export bookmarks</strong> and save the file.</li>
+      <li>
+        Choose that file here:
+        <button type="button" class="box button" id="choose-bookmarks">
+          <svg class="icon" aria-hidden="true"><use href="#icon-upload"></use></svg>
+          Choose file
+        </button>
+      </li>
+      <li>Tick the sites you want and press <strong>Import</strong>.</li>
+    </ol>
+    <form id="import-form" hidden>
+      <label class="choice"><input type="checkbox" class="check" id="import-all"><strong id="import-count"></strong></label>
+      <ul class="choices" id="import-list"></ul>
+      <div class="actions">
+        <button type="button" class="box button" data-close>Cancel</button>
+        <button type="submit" class="box button accent" id="import-submit"></button>
+      </div>
+    </form>
+    <p class="error box" role="alert" hidden></p>
+  </dialog>
+
+  <dialog class="box" id="summary-dialog" aria-labelledby="summary-title">
+    <div class="dialog-head">
+      <h2 id="summary-title">Summary</h2>
+      <button type="button" class="box button close" data-close aria-label="Close" title="Close">
+        <svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg>
+      </button>
+    </div>
+    <dl class="totals" id="summary-totals"></dl>
+    <h3>Most used in the last 30 days</h3>
+    <ul class="choices" id="summary-used"></ul>
+    <h3>Never opened</h3>
+    <ul class="choices" id="summary-unused"></ul>
+  </dialog>
+
+  <input type="file" id="bookmarks-file" accept=".html,.htm" hidden>
+  <input type="file" id="backup-file" accept=".json" hidden>
+
   <dialog class="box" id="bookmark-dialog" aria-labelledby="bookmark-title">
     <div class="dialog-head">
       <h2 id="bookmark-title">Save to Piccino</h2>
@@ -194,7 +291,7 @@
     </div>
     <p>A button for your browser: it creates a short link from the page you are viewing, without copying the address.</p>
     <ol class="steps">
-      <li>Show the bookmarks bar with <strong>Ctrl + Shift + B</strong>.</li>
+      <li>In your browser, show the bookmarks bar with <strong>Ctrl + Shift + B</strong>.</li>
       <li>
         Drag this button onto the bar:
         <a class="box button accent" id="save-bookmark" href="#"><svg class="icon" aria-hidden="true"><use href="#icon-bookmark"></use></svg>Save to Piccino</a>
@@ -214,6 +311,10 @@
     <img id="qr-image" alt="">
     <p>Scan it with your phone to open the original address.</p>
     <p class="error box" role="alert" hidden></p>
+    <button type="button" class="box button accent" id="qr-download">
+      <svg class="icon" aria-hidden="true"><use href="#icon-download"></use></svg>
+      Download image
+    </button>
   </dialog>
 
   <dialog class="box" id="delete-dialog" aria-labelledby="delete-title">

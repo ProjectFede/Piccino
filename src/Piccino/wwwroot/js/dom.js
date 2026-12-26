@@ -35,5 +35,5 @@ export function showToast(message, failed = false) {
   toast.replaceChildren(icon(failed ? 'alert' : 'check'), message);
   toast.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { toast.hidden = true; }, 3000);
+  toastTimer = setTimeout(() => { toast.hidden = true; }, Math.max(3000, message.length * 80));
 }

@@ -9,6 +9,11 @@ public class PiccinoDbContext(DbContextOptions<PiccinoDbContext> options) : DbCo
     public DbSet<ShortLink> ShortLinks => Set<ShortLink>();
     public DbSet<Tag> Tags => Set<Tag>();
     public DbSet<DailyClicks> DailyClicks => Set<DailyClicks>();
+    public DbSet<LinkGroup> Groups => Set<LinkGroup>();
+
+    public async Task<bool> IsNameUsedAsync(string name, int linkId = 0, int groupId = 0) =>
+        await ShortLinks.AnyAsync(l => l.Id != linkId && l.Code == name)
+        || await Groups.AnyAsync(g => g.Id != groupId && g.Name == name);
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -26,6 +31,13 @@ public class PiccinoDbContext(DbContextOptions<PiccinoDbContext> options) : DbCo
             tag.Property(t => t.Name).HasMaxLength(30).UseCollation("NOCASE");
             tag.HasIndex(t => t.Name).IsUnique();
             tag.Property(t => t.Color).HasMaxLength(10).HasConversion<string>();
+        });
+
+        modelBuilder.Entity<LinkGroup>(group =>
+        {
+            group.Property(g => g.Name).HasMaxLength(30).UseCollation("NOCASE");
+            group.HasIndex(g => g.Name).IsUnique();
+            group.HasMany(g => g.Links).WithMany().UsingEntity("GroupLinks");
         });
 
         modelBuilder.Entity<DailyClicks>().HasKey(c => new { c.ShortLinkId, c.Date });

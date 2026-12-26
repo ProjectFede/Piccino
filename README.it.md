@@ -36,9 +36,9 @@ Puoi anche:
 ### App per Windows
 
 1. Scarica lo zip dall'[ultima release](https://github.com/ProjectFede/Piccino/releases/latest) ed estrailo.
-2. Apri `Piccino.exe`: la pagina si apre nel browser. Non serve installare .NET.
+2. Apri `Piccino.exe`: Piccino si apre in una finestra sua, usando Edge o Chrome. Non serve installare .NET.
 
-Per spegnerlo chiudi la finestra di Piccino. L'app non è firmata, quindi la prima volta Windows può mostrare un avviso.
+I nomi brevi funzionano anche dopo aver chiuso la finestra. Per spegnere Piccino usa il pulsante di accensione in alto. L'app non è firmata, quindi la prima volta Windows può mostrare un avviso.
 
 ### Dal codice
 
@@ -63,14 +63,18 @@ Per spegnerlo premi `Ctrl+C` nel terminale. Il database si crea da solo al primo
 
 ## Cosa fa
 
-- **Nomi brevi** scelti da te o ricavati dal sito: `github.com` diventa `/github`.
+- **Nomi brevi** scelti da te o ricavati dal sito: `github.com` diventa `/github`. Se ne scrivi uno che non esiste, Piccino ti propone di crearlo.
+- **Gruppi** che aprono più link insieme: `/mattina` apre posta, calendario e ticket.
+- **Ricerca rapida**: scrivi qualche lettera e premi Invio per aprire il primo risultato.
+- **Link più usati** sempre in alto, e un riepilogo di quelli che non apri mai.
 - **Statistiche** con i clic degli ultimi 30 giorni.
 - **Scadenza e limite di clic**, da attivare solo sui link che vuoi.
 - **Tag colorati**, ricerca, filtri e ordinamento.
 - **Selezione multipla** per eliminare più link o cambiarne il tag insieme.
-- **QR code** con l'indirizzo originale, da leggere con il telefono.
-- **Pulsante per i preferiti** che salva la pagina che stai guardando.
-- **Icona sul desktop** (solo Windows).
+- **QR code** con l'indirizzo originale, da leggere con il telefono o scaricare come immagine.
+- **Importazione dal browser** e pulsante per i preferiti che salva la pagina che stai guardando.
+- **Backup** in un solo file. Il ripristino aggiunge quello che manca e non sovrascrive mai i tuoi link.
+- **Icona sul desktop** e **avvio con Windows** facoltativo (solo Windows).
 - **Tema chiaro e scuro**, con una pagina che si adatta alla finestra.
 
 ## Scelte tecniche
@@ -80,7 +84,7 @@ ASP.NET Core con controller, Entity Framework Core con SQLite, xUnit. Il fronten
 - **Clic contati nel database.** Contatore e limite si controllano con un solo aggiornamento atomico: due clic nello stesso istante non si perdono e il limite non si supera.
 - **Nomi unici garantiti dal database.** Un indice unico, che non distingue maiuscole e minuscole, blocca i doppioni anche quando due richieste arrivano insieme.
 - **Redirect 302 senza cache.** Ogni apertura passa da Piccino, quindi viene contata. Un link inesistente risponde 404, uno scaduto 410.
-- **Operazioni multiple tutto o niente.** Se uno dei link selezionati non esiste più, non cambia nulla.
+- **Operazioni multiple tutto o niente.** Se uno dei link selezionati non esiste più, o un backup non è valido, non cambia nulla.
 - **Solo indirizzi `http` e `https`.** I dati inseriti non diventano mai HTML nella pagina.
 - **Test su SQLite vero**, non su un database simulato, comprese le richieste contemporanee.
 

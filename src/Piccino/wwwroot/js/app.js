@@ -1,6 +1,8 @@
 import * as api from './api.js';
 import { element, icon, showError, showToast } from './dom.js';
-import { linkDetail, linkRow, sparklineScale } from './links.js';
+import { download, readBookmarks, toPng } from './files.js';
+import { groupItems, groupRow } from './groups.js';
+import { linkDetail, linkRow, mostUsed, quickLink, sparklineScale, summary } from './links.js';
 import { colorPicker, linkCount, tagDot, tagItems, tagRow, unusedColor } from './tags.js';
 
 const byId = id => document.getElementById(id);
@@ -9,6 +11,11 @@ const editDialog = byId('edit-dialog');
 const editForm = byId('edit-form');
 const tagsDialog = byId('tags-dialog');
 const tagForm = byId('tag-form');
+const groupsDialog = byId('groups-dialog');
+const groupForm = byId('group-form');
+const importDialog = byId('import-dialog');
+const importForm = byId('import-form');
+const summaryDialog = byId('summary-dialog');
 const deleteDialog = byId('delete-dialog');
 const qrDialog = byId('qr-dialog');
 const qrImage = byId('qr-image');
@@ -37,6 +44,7 @@ const sorts = [
 
 let links = [];
 let tags = [];
+let groups = [];
 let selectedId = null;
 const checkedIds = new Set();
 let status = statuses[0];
@@ -46,8 +54,12 @@ let sort = sorts.find(item => item.value === localStorage.getItem('sort')) ?? so
 let createTagId = null;
 let editTagId = null;
 let openLink = null;
-let confirmDelete = null;
+let confirmAction = null;
 let useNewTag = null;
+let useNewGroup = null;
+let bookmarks = [];
+let canAddToDesktop = false;
+let startup = { isSupported: false, isEnabled: false };
 let menuButton = null;
 
 function visibleLinks() {
@@ -57,7 +69,15 @@ function visibleLinks() {
       status.matches(link)
       && (tagId === null || link.tag?.id === tagId)
       && [link.code, link.title, link.targetUrl].some(value => value.toLowerCase().includes(text)))
-    .sort(sort.compare);
+    .sort((a, b) => (text ? searchRank(a, text) - searchRank(b, text) : 0) || sort.compare(a, b));
+}
+
+function searchRank(link, text) {
+  const code = link.code.toLowerCase();
+  if (code === text) {
+    return 0;
+  }
+  return code.startsWith(text) ? 1 : 2;
 }
 
 function renderFilters() {
@@ -124,6 +144,27 @@ function renderTags() {
   byId('new-tag-color').replaceChildren(colorPicker('color', unusedColor(tags)));
 }
 
+function renderMostUsed() {
+  const used = mostUsed(links, 8);
+  byId('most-used').hidden = used.length === 0;
+  byId('most-used').replaceChildren(element('strong', {}, 'Most used'), ...used.map(quickLink));
+}
+
+function renderGroups() {
+  byId('group-list').replaceChildren(...groups.map(group => groupRow(group, links, {
+    onSave: value => submit(groupsDialog, null, async () => {
+      await api.updateGroup(group.id, value);
+      await refresh();
+    }),
+    onDelete: () => submit(groupsDialog, null, async () => {
+      await api.deleteGroup(group.id);
+      await refresh();
+      showToast(`Group /${group.name} deleted`);
+    })
+  })));
+  byId('no-groups').hidden = groups.length > 0;
+}
+
 function render() {
   const focusedKey = document.activeElement?.dataset.key;
   const visible = visibleLinks();
@@ -133,6 +174,7 @@ function render() {
     ?? [...links].sort(sort.compare)[0];
   const scale = sparklineScale(links);
 
+  renderMostUsed();
   renderFilters();
   renderBulk(visible);
 
@@ -183,7 +225,7 @@ function restoreFocus(key) {
 
 async function refresh() {
   try {
-    [links, tags] = await Promise.all([api.getLinks(), api.getTags()]);
+    [links, tags, groups] = await Promise.all([api.getLinks(), api.getTags(), api.getGroups()]);
   } catch (error) {
     showToast(error.message, true);
     return;
@@ -197,6 +239,7 @@ async function refresh() {
   render();
   renderTagPickers();
   renderTags();
+  renderGroups();
   restoreFocus(focusedKey);
 }
 
@@ -219,6 +262,7 @@ function linkActions(link) {
     { label: 'Copy link', icon: 'copy', run: () => copy(link) },
     { label: 'Edit', icon: 'edit', run: () => showEdit(link) },
     { label: 'Show QR code', icon: 'qr', run: () => showQr(link) },
+    { label: 'Add to group', icon: 'group', run: () => chooseGroup(menuButton, [link.id]) },
     { label: 'Delete', icon: 'delete', className: 'delete', run: () => showDelete(link) }
   ];
 }
@@ -278,11 +322,11 @@ function showEdit(link, focus = 'targetUrl') {
   openEditDialog(link, focus);
 }
 
-function showSave(targetUrl, title) {
+function showSave({ targetUrl = '', title = '', code = '' }) {
   openLink = null;
-  byId('edit-title').textContent = 'Save to Piccino';
+  byId('edit-title').textContent = code ? `Create /${code}` : 'Save to Piccino';
   byId('edit-submit').textContent = 'Create link';
-  openEditDialog({ targetUrl, title, code: '' }, 'code');
+  openEditDialog({ targetUrl, title, code }, code ? 'targetUrl' : 'code');
 }
 
 function openEditDialog(link, focus) {
@@ -308,7 +352,120 @@ function showTags(onCreated = null) {
   tagForm.elements.name.focus();
 }
 
+function showGroups(onCreated = null) {
+  useNewGroup = onCreated;
+  showError(groupsDialog, null);
+  groupForm.reset();
+  renderGroups();
+  groupsDialog.showModal();
+  groupForm.elements.name.focus();
+}
+
+async function addToGroup(group, ids) {
+  await api.updateGroup(group.id, { name: group.name, linkIds: [...new Set([...group.linkIds, ...ids])] });
+  checkedIds.clear();
+  await refresh();
+  showToast(`${linkCount(ids.length)} added to /${group.name}`);
+}
+
+function chooseGroup(button, ids) {
+  showMenu(button, groupItems(groups,
+    group => addToGroup(group, ids).catch(error => showToast(error.message, true)),
+    () => showGroups(group => addToGroup(group, ids))));
+}
+
+async function openGroup(id) {
+  try {
+    const { opened, skipped } = await api.openGroup(id);
+    await refresh();
+    showToast(`${linkCount(opened)} opened${skipped ? `, ${skipped} skipped` : ''}`, opened === 0);
+  } catch (error) {
+    showToast(error.message, true);
+  }
+}
+
+function showSummary() {
+  const { totals, used, unused } = summary(links, link => {
+    summaryDialog.close();
+    resetFilters();
+    select(link);
+  });
+  byId('summary-totals').replaceChildren(...totals);
+  byId('summary-used').replaceChildren(...used);
+  byId('summary-unused').replaceChildren(...unused);
+  summaryDialog.showModal();
+}
+
+function showImport() {
+  bookmarks = [];
+  importForm.hidden = true;
+  importDialog.querySelector('.steps').hidden = false;
+  showError(importDialog, null);
+  importDialog.showModal();
+}
+
+function renderImport() {
+  const boxes = [...byId('import-list').querySelectorAll('input')];
+  const chosen = boxes.filter(box => box.checked).length;
+  byId('import-count').textContent = `${chosen} of ${boxes.length} selected`;
+  byId('import-all').checked = chosen === boxes.length;
+  byId('import-submit').textContent = `Import ${linkCount(chosen)}`;
+  byId('import-submit').disabled = chosen === 0;
+}
+
+async function readFile(input) {
+  const [file] = input.files;
+  const text = file ? await file.text() : null;
+  input.value = '';
+  return text;
+}
+
+async function saveBackup() {
+  try {
+    const today = new Date();
+    const date = new Date(today - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    download(await api.getBackup(), `piccino-${date}.json`);
+  } catch (error) {
+    showToast(error.message, true);
+  }
+}
+
+async function restoreBackup(text) {
+  try {
+    const { added, skipped } = await api.restoreBackup(JSON.parse(text));
+    resetFilters();
+    await refresh();
+    showToast(`${linkCount(added)} restored${skipped ? `, ${skipped} already there` : ''}`);
+  } catch (error) {
+    const invalid = error instanceof SyntaxError || error.status === 400;
+    showToast(invalid ? 'This file is not a Piccino backup.' : error.message, true);
+  }
+}
+
+async function addToDesktop() {
+  try {
+    await api.createShortcut();
+    canAddToDesktop = false;
+    showToast('Piccino icon added to the desktop');
+  } catch (error) {
+    showToast(error.message, true);
+  }
+}
+
+async function toggleStartup() {
+  try {
+    await api.startWithWindows(!startup.isEnabled);
+    startup = await api.getStartup();
+    showToast(startup.isEnabled
+      ? 'On: when you turn on your PC, Piccino starts by itself and short names work right away'
+      : 'Off: when you turn on your PC, open Piccino yourself to use short names');
+  } catch (error) {
+    showToast(error.message, true);
+  }
+}
+
 async function showQr(link) {
+  openLink = link;
   byId('qr-title').textContent = `QR code for /${link.code}`;
   qrImage.alt = `QR code for ${link.targetUrl}`;
   qrImage.hidden = true;
@@ -325,8 +482,8 @@ async function showQr(link) {
   }
 }
 
-function askDelete({ title, text, button, run }) {
-  confirmDelete = run;
+function askToConfirm({ title, text, button, run }) {
+  confirmAction = run;
   byId('delete-title').textContent = title;
   byId('delete-text').textContent = text;
   byId('delete-confirm').textContent = button;
@@ -335,7 +492,7 @@ function askDelete({ title, text, button, run }) {
 }
 
 function showDelete(link) {
-  askDelete({
+  askToConfirm({
     title: `Delete /${link.code}?`,
     text: 'The link and its clicks will be permanently deleted.',
     button: 'Delete',
@@ -363,7 +520,7 @@ async function runBulk(action, message) {
 function showBulkDelete() {
   const ids = [...checkedIds];
   const count = linkCount(ids.length);
-  askDelete({
+  askToConfirm({
     title: `Delete ${count}?`,
     text: ids.length === 1
       ? 'The link and its clicks will be permanently deleted.'
@@ -476,8 +633,100 @@ tagForm.addEventListener('submit', event => {
   });
 });
 
+groupForm.addEventListener('submit', event => {
+  event.preventDefault();
+  submit(groupsDialog, event.submitter, async () => {
+    const { name } = groupForm.elements;
+    const group = await api.createGroup({ name: name.value, linkIds: [] });
+    groupForm.reset();
+    await refresh();
+    if (useNewGroup) {
+      groupsDialog.close();
+      await useNewGroup(group);
+      return;
+    }
+    name.focus();
+  });
+});
+
+importForm.addEventListener('submit', event => {
+  event.preventDefault();
+  submit(importDialog, event.submitter, async () => {
+    const boxes = [...byId('import-list').querySelectorAll('input')];
+    const { added, skipped } = await api.importLinks(bookmarks.filter((_, index) => boxes[index].checked));
+    importDialog.close();
+    resetFilters();
+    await refresh();
+    showToast(`${linkCount(added)} imported${skipped ? `, ${skipped} already there` : ''}`);
+  });
+});
+
+importForm.addEventListener('change', event => {
+  if (event.target === byId('import-all')) {
+    byId('import-list').querySelectorAll('input').forEach(box => { box.checked = event.target.checked; });
+  }
+  renderImport();
+});
+
+byId('choose-bookmarks').addEventListener('click', () => byId('bookmarks-file').click());
+
+byId('bookmarks-file').addEventListener('change', async event => {
+  const text = await readFile(event.target);
+  if (text === null) {
+    return;
+  }
+
+  const saved = new Set(links.map(link => link.targetUrl));
+  const found = readBookmarks(text);
+  bookmarks = found.filter(bookmark => !saved.has(bookmark.targetUrl));
+  importForm.hidden = bookmarks.length === 0;
+  importDialog.querySelector('.steps').hidden = bookmarks.length > 0;
+  showError(importDialog, bookmarks.length
+    ? null
+    : found.length ? 'You have already saved all these bookmarks.' : 'There are no bookmarks in this file.');
+  byId('import-list').replaceChildren(...bookmarks.map(({ title, targetUrl }) => element('li', {},
+    element('label', { class: 'choice' },
+      element('input', { type: 'checkbox', class: 'check' }),
+      element('span', {}, element('strong', {}, title || targetUrl), element('span', { class: 'muted' }, targetUrl))))));
+  renderImport();
+});
+
+byId('backup-file').addEventListener('change', async event => {
+  const text = await readFile(event.target);
+  if (text !== null) {
+    await restoreBackup(text);
+  }
+});
+
+byId('qr-download').addEventListener('click', () => submit(qrDialog, null, async () =>
+  download(await toPng(qrImage), `piccino-${openLink.code}.png`)));
+
+byId('paste-url').addEventListener('click', async () => {
+  const field = createForm.elements.targetUrl;
+  try {
+    field.value = (await navigator.clipboard.readText()).trim();
+  } catch {
+    showToast('Your browser doesn\'t allow pasting here. Press Ctrl + V.', true);
+  }
+  field.focus();
+});
+
+byId('open-groups').addEventListener('click', event =>
+  showMenu(event.currentTarget, groupItems(groups, group => openGroup(group.id), () => showGroups())));
+
+byId('open-tools').addEventListener('click', event => showMenu(event.currentTarget, [
+  { label: 'Summary', icon: 'chart', run: showSummary },
+  { label: 'Import bookmarks', icon: 'bookmark', run: showImport },
+  { label: 'Save a backup', icon: 'download', run: saveBackup },
+  { label: 'Restore a backup', icon: 'upload', run: () => byId('backup-file').click() },
+  ...(canAddToDesktop ? [{ label: 'Add to desktop', icon: 'desktop', run: addToDesktop }] : []),
+  ...(startup.isSupported
+    ? [{ label: 'Start with Windows', icon: 'windows', checked: startup.isEnabled, run: toggleStartup }]
+    : [])
+]));
+
 byId('delete-confirm').addEventListener('click', event => {
-  submit(deleteDialog, event.currentTarget, confirmDelete);
+  submit(deleteDialog, event.currentTarget, confirmAction);
 });
 
 byId('reset-filters').addEventListener('click', () => {
@@ -493,6 +742,8 @@ byId('bulk-all').addEventListener('click', () => {
 
 byId('bulk-tag').addEventListener('click', event =>
   showMenu(event.currentTarget, tagItems(tags, undefined, changeCheckedTag, () => showTags(changeCheckedTag))));
+
+byId('bulk-group').addEventListener('click', event => chooseGroup(event.currentTarget, [...checkedIds]));
 
 byId('bulk-delete').addEventListener('click', showBulkDelete);
 
@@ -562,7 +813,40 @@ document.querySelectorAll('[data-close]').forEach(button =>
 
 byId('search').addEventListener('input', event => {
   search = event.target.value;
+  selectedId = null;
   render();
+});
+
+document.addEventListener('keydown', event => {
+  const { target, key } = event;
+  const row = target.closest('.link-info');
+  if (!row && target !== document.body && target !== byId('search')) {
+    return;
+  }
+
+  const visible = visibleLinks();
+  const step = { ArrowDown: 1, ArrowUp: -1 }[key];
+  if (visible.length === 0 || (!step && key !== 'Enter') || document.querySelector('dialog[open], :popover-open')) {
+    return;
+  }
+
+  event.preventDefault();
+  const rows = [...document.querySelectorAll('.link')];
+  const index = Math.max(0, rows.findIndex(item => (row ? item.contains(row) : item.classList.contains('selected'))));
+  if (key === 'Enter') {
+    if (!event.repeat) {
+      rows[index].querySelector('.code').click();
+    }
+    return;
+  }
+
+  const next = visible[Math.min(visible.length - 1, Math.max(0, index + step))];
+  selectedId = next.id;
+  render();
+  if (row) {
+    restoreFocus(`select-${next.id}`);
+  }
+  document.querySelector('.link.selected').scrollIntoView({ block: 'nearest' });
 });
 
 const bookmarkDialog = byId('bookmark-dialog');
@@ -579,34 +863,45 @@ byId('show-bookmark').addEventListener('click', () => {
 
 function openSharedPage() {
   const page = new URLSearchParams(location.hash.slice(1));
-  if (!page.has('url')) {
+  if (!page.has('url') && !page.has('new') && !page.has('group')) {
     return;
   }
 
   history.replaceState(null, '', location.pathname);
+  document.querySelector('dialog[open]')?.close();
+  if (page.has('group')) {
+    openGroup(Number(page.get('group')));
+    return;
+  }
+  if (page.has('new')) {
+    showSave({ code: page.get('new').slice(0, 30) });
+    return;
+  }
   if (/^https?:\/\//i.test(page.get('url')) && URL.canParse(page.get('url'))) {
-    showSave(page.get('url'), (page.get('title') ?? '').trim().slice(0, 200));
+    showSave({ targetUrl: page.get('url'), title: (page.get('title') ?? '').trim().slice(0, 200) });
   } else {
     showToast('Only http and https addresses can be saved', true);
   }
 }
 
-const shortcutButton = byId('add-shortcut');
-
-shortcutButton.addEventListener('click', async () => {
-  try {
-    await api.createShortcut();
-    shortcutButton.hidden = true;
-    showToast('Piccino icon added to the desktop');
-  } catch (error) {
-    showToast(error.message, true);
+byId('turn-off').addEventListener('click', () => askToConfirm({
+  title: 'Turn off Piccino?',
+  text: 'Short names will stop working until you open it again.',
+  button: 'Turn off',
+  run: async () => {
+    await api.turnOff();
+    byId('delete-title').textContent = 'Piccino is off';
+    byId('delete-text').textContent = 'You can close this window.';
+    deleteDialog.querySelector('.actions').hidden = true;
+    window.close();
   }
-});
+}));
 
 function renderTheme() {
   const dark = document.documentElement.dataset.theme === 'dark';
   const button = byId('theme-toggle');
-  button.replaceChildren(icon(dark ? 'sun' : 'moon'), dark ? 'Light theme' : 'Dark theme');
+  button.replaceChildren(icon(dark ? 'sun' : 'moon'));
+  button.title = button.ariaLabel = dark ? 'Light theme' : 'Dark theme';
 }
 
 byId('theme-toggle').addEventListener('click', () => {
@@ -629,6 +924,10 @@ addEventListener('focus', () => {
 });
 
 renderTheme();
+if (!matchMedia('(pointer: coarse)').matches) {
+  byId('search').focus();
+}
 refresh().then(openSharedPage);
 addEventListener('hashchange', openSharedPage);
-api.canCreateShortcut().then(canCreate => { shortcutButton.hidden = !canCreate; }, () => {});
+api.canCreateShortcut().then(canCreate => { canAddToDesktop = canCreate; }, () => {});
+api.getStartup().then(value => { startup = value; }, () => {});
