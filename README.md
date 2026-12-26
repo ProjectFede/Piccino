@@ -38,6 +38,11 @@ You can also:
 
 Short names keep working after you close the window. To stop Piccino, use the power button at the top. The app is not signed, so Windows may show a warning the first time.
 
+### Linux app
+
+1. Download the `.tar.gz` file from the [latest release](https://github.com/ProjectFede/Piccino/releases/latest) and extract it.
+2. Run `./Piccino` in its folder: the page opens in your browser. You don't need to install .NET.
+
 ### From source
 
 You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).

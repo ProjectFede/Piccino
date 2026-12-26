@@ -40,6 +40,11 @@ Puoi anche:
 
 I nomi brevi funzionano anche dopo aver chiuso la finestra. Per spegnere Piccino usa il pulsante di accensione in alto. L'app non è firmata, quindi la prima volta Windows può mostrare un avviso.
 
+### App per Linux
+
+1. Scarica il file `.tar.gz` dall'[ultima release](https://github.com/ProjectFede/Piccino/releases/latest) ed estrailo.
+2. Esegui `./Piccino` nella sua cartella: la pagina si apre nel browser. Non serve installare .NET.
+
 ### Dal codice
 
 Serve [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
