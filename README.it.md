@@ -1,11 +1,26 @@
+<div align="center">
+
+<img src="src/Piccino/wwwroot/favicon.svg" width="96" alt="Logo di Piccino">
+
 # Piccino
+
+**Nomi brevi per i link che apri ogni giorno.**<br>
+Scrivi `localhost:5211/gh` e si apre il tuo GitHub. Per Windows e Linux, solo sul tuo computer.
+
+<p>
+  <a href="https://github.com/ProjectFede/Piccino/releases/latest"><img src="assets/buttons/scarica.svg" alt="Scarica"></a>
+  <a href="LICENSE"><img src="assets/buttons/licenza-mit.svg" alt="Licenza MIT"></a>
+  <a href="src/Piccino/wwwroot/fonts/OFL.txt"><img src="assets/buttons/licenza-font.svg" alt="Licenza font"></a>
+  <a href="https://dotnet.microsoft.com/download/dotnet/10.0"><img src="assets/buttons/dotnet.svg" alt=".NET 10"></a>
+</p>
+
+[A cosa serve](#a-cosa-serve) · [Avvio](#avvio) · [Cosa fa](#cosa-fa) · [Scelte tecniche](#scelte-tecniche) · [Privacy](#dati-e-privacy)
 
 [English](README.md) · **Italiano**
 
-Un gestore personale di link brevi che gira solo sul tuo computer.
-Scrivi `localhost:5211/gh` e si apre il tuo GitHub.
-
 ![Creazione di un link, QR code, filtro per tag e tema scuro](assets/piccino.gif)
+
+</div>
 
 > L'interfaccia è in inglese.
 
@@ -22,7 +37,8 @@ Con Piccino dai a ognuna un nome breve e lo scrivi nella barra degli indirizzi. 
 | `localhost:5211/router` | la pagina di configurazione del router |
 | `localhost:5211/treno` | l'orario del treno che prendi per andare al lavoro |
 
-Piccino è per chi lo installa: i nomi brevi funzionano solo sul tuo computer, mentre l'app è avviata. Non serve a creare link da mandare ad altri.
+> [!NOTE]
+> Piccino è per chi lo installa: i nomi brevi funzionano solo sul tuo computer, mentre l'app è avviata. Non serve a creare link da mandare ad altri.
 
 Puoi anche:
 

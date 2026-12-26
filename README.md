@@ -1,11 +1,26 @@
+<div align="center">
+
+<img src="src/Piccino/wwwroot/favicon.svg" width="96" alt="Piccino logo">
+
 # Piccino
+
+**Short names for the links you open every day.**<br>
+Type `localhost:5211/gh` and your GitHub opens. For Windows and Linux, only on your computer.
+
+<p>
+  <a href="https://github.com/ProjectFede/Piccino/releases/latest"><img src="assets/buttons/download.svg" alt="Download"></a>
+  <a href="LICENSE"><img src="assets/buttons/mit-license.svg" alt="MIT license"></a>
+  <a href="src/Piccino/wwwroot/fonts/OFL.txt"><img src="assets/buttons/font-license.svg" alt="Font license"></a>
+  <a href="https://dotnet.microsoft.com/download/dotnet/10.0"><img src="assets/buttons/dotnet.svg" alt=".NET 10"></a>
+</p>
+
+[Why it's useful](#why-its-useful) · [Getting started](#getting-started) · [Features](#features) · [Technical choices](#technical-choices) · [Privacy](#data-and-privacy)
 
 **English** · [Italiano](README.it.md)
 
-A personal short link manager that runs only on your computer.
-Type `localhost:5211/gh` and your GitHub opens.
-
 ![Creating a link, QR code, tag filter and dark theme](assets/piccino.gif)
+
+</div>
 
 ## Why it's useful
 
@@ -20,7 +35,8 @@ With Piccino you give each one a short name and type it in the address bar. For 
 | `localhost:5211/router` | your router's settings page |
 | `localhost:5211/train` | the timetable of the train you take to work |
 
-Piccino is for the person who installs it: short names work only on your computer, while the app is running. It is not meant for creating links to send to other people.
+> [!NOTE]
+> Piccino is for the person who installs it: short names work only on your computer, while the app is running. It is not meant for creating links to send to other people.
 
 You can also:
 
