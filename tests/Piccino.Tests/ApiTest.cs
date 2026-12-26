@@ -3,11 +3,21 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.DependencyInjection;
 using Piccino.Contracts;
 using Piccino.Models;
+using Piccino.Services;
 
 namespace Piccino.Tests;
+
+public class FakeBrowser : Browser
+{
+    public List<string> Pages { get; } = [];
+
+    public override void OpenPage(string url) => Pages.Add(url);
+}
 
 public class PiccinoFactory : WebApplicationFactory<Program>
 {
@@ -17,7 +27,10 @@ public class PiccinoFactory : WebApplicationFactory<Program>
         builder
             .UseSetting("DatabasePath", Path.Combine(_folder, "test.db"))
             .UseSetting("DesktopPath", _folder)
-            .UseSetting("StartupPath", Directory.CreateDirectory(Path.Combine(_folder, "startup")).FullName);
+            .UseSetting("StartupPath", Directory.CreateDirectory(Path.Combine(_folder, "startup")).FullName)
+            .ConfigureTestServices(services => services.AddSingleton<Browser>(Browser));
+
+    public FakeBrowser Browser { get; } = new();
 
     public string ShortcutPath => Path.Combine(_folder, "Piccino.lnk");
 
@@ -53,6 +66,8 @@ public abstract class ApiTest : IDisposable
 
     protected string StartupPath => _factory.StartupPath;
 
+    protected List<string> OpenedPages => _factory.Browser.Pages;
+
     protected static LinkRequest Request(
         string? code = null,
         string? url = "https://example.com",
@@ -76,6 +91,13 @@ public abstract class ApiTest : IDisposable
         var response = await Client.PostAsJsonAsync("/api/tags", new TagRequest(name, color), Json);
         response.EnsureSuccessStatusCode();
         return (await response.Content.ReadFromJsonAsync<TagResponse>(Json))!.Id;
+    }
+
+    protected async Task<GroupResponse> CreateGroupAsync(string name, params int[] linkIds)
+    {
+        var response = await Client.PostAsJsonAsync("/api/groups", new GroupRequest(name, linkIds));
+        response.EnsureSuccessStatusCode();
+        return (await response.Content.ReadFromJsonAsync<GroupResponse>())!;
     }
 
     protected async Task<LinkResponse> GetAsync(int id) =>

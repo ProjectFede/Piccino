@@ -99,6 +99,6 @@ public class LinksController(LinkService links) : ControllerBase
         _ => Problem(
             statusCode: StatusCodes.Status409Conflict,
             title: "Name already in use",
-            detail: $"/{code} is already in use. Choose another name or edit the existing link.")
+            detail: $"/{code} is already in use. Choose another name or edit the existing one.")
     };
 }

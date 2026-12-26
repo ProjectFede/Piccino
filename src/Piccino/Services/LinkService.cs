@@ -155,7 +155,7 @@ public class LinkService(PiccinoDbContext db)
         await using var transaction = await db.Database.BeginTransactionAsync();
 
         link.Code = request.Code ?? (link.Id == 0 ? await GenerateCodeAsync(request.TargetUrl!) : link.Code);
-        if (await db.ShortLinks.AnyAsync(l => l.Id != link.Id && l.Code == link.Code))
+        if (await db.IsNameUsedAsync(link.Code, linkId: link.Id))
         {
             return SaveResult.CodeInUse;
         }
@@ -192,7 +192,7 @@ public class LinkService(PiccinoDbContext db)
 
         foreach (var code in names.Concat(numbered))
         {
-            if (!LinkRequest.ReservedCodes.Contains(code) && !await db.ShortLinks.AnyAsync(l => l.Code == code))
+            if (!LinkRequest.ReservedCodes.Contains(code) && !await db.IsNameUsedAsync(code))
             {
                 return code;
             }
