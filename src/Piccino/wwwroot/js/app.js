@@ -817,6 +817,38 @@ byId('search').addEventListener('input', event => {
   render();
 });
 
+document.addEventListener('keydown', event => {
+  const { target, key } = event;
+  const row = target.closest('.link-info');
+  if (!row && target !== document.body && target !== byId('search')) {
+    return;
+  }
+
+  const visible = visibleLinks();
+  const step = { ArrowDown: 1, ArrowUp: -1 }[key];
+  if (visible.length === 0 || (!step && key !== 'Enter') || document.querySelector('dialog[open], :popover-open')) {
+    return;
+  }
+
+  event.preventDefault();
+  const rows = [...document.querySelectorAll('.link')];
+  const index = Math.max(0, rows.findIndex(item => (row ? item.contains(row) : item.classList.contains('selected'))));
+  if (key === 'Enter') {
+    if (!event.repeat) {
+      rows[index].querySelector('.code').click();
+    }
+    return;
+  }
+
+  const next = visible[Math.min(visible.length - 1, Math.max(0, index + step))];
+  selectedId = next.id;
+  render();
+  if (row) {
+    restoreFocus(`select-${next.id}`);
+  }
+  document.querySelector('.link.selected').scrollIntoView({ block: 'nearest' });
+});
+
 const bookmarkDialog = byId('bookmark-dialog');
 const saveBookmark = byId('save-bookmark');
 saveBookmark.href = `javascript:void open('${location.origin}/%23url='+encodeURIComponent(location.href)+'&title='+encodeURIComponent(document.title),'_blank','noopener')`;
