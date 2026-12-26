@@ -26,6 +26,7 @@ builder.Services.AddDbContext<PiccinoDbContext>(options => options.UseSqlite(con
 builder.Services.AddScoped<LinkService>();
 builder.Services.AddScoped<TagService>();
 builder.Services.AddScoped<GroupService>();
+builder.Services.AddScoped<BackupService>();
 builder.Services.AddSingleton<Shortcuts>();
 builder.Services.AddSingleton<Browser>();
 
