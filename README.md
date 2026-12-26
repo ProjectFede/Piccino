@@ -80,6 +80,10 @@ Press `Ctrl+C` in the terminal to stop it. The database is created automatically
 - **Desktop icon** and optional **start with Windows** (Windows only).
 - **Light and dark theme**, on a page that adapts to the window.
 
+Groups keep together the links you open at the same time. The same link can be in more than one:
+
+![Three groups with their links: morning, redesign and study](assets/groups.png)
+
 ## Technical choices
 
 ASP.NET Core with controllers, Entity Framework Core with SQLite, xUnit. The frontend is plain HTML, CSS and JavaScript, with no framework and no build step.
