@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Data.Sqlite;
@@ -26,6 +25,7 @@ builder.Services.AddDbContext<PiccinoDbContext>(options => options.UseSqlite(con
 builder.Services.AddScoped<LinkService>();
 builder.Services.AddScoped<TagService>();
 builder.Services.AddSingleton<DesktopShortcut>();
+builder.Services.AddSingleton<Browser>();
 
 var app = builder.Build();
 
@@ -52,6 +52,8 @@ app.UseStaticFiles(new StaticFileOptions
 app.MapControllers();
 
 var openBrowser = app.Configuration.GetValue<bool>("OpenBrowser");
+var url = app.Configuration["Urls"]!;
+var browser = app.Services.GetRequiredService<Browser>();
 
 try
 {
@@ -59,16 +61,14 @@ try
 }
 catch (IOException) when (openBrowser)
 {
-    OpenPage();
+    browser.OpenWindow(url);
     return;
 }
 
 if (openBrowser)
 {
     Console.WriteLine("Piccino is running. Close this window to stop it.");
-    OpenPage();
+    browser.OpenWindow(url);
 }
 
 app.WaitForShutdown();
-
-void OpenPage() => Process.Start(new ProcessStartInfo(app.Configuration["Urls"]!) { UseShellExecute = true });
