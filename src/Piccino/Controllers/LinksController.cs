@@ -46,6 +46,9 @@ public class LinksController(LinkService links) : ControllerBase
             : SaveError(result, link.Code);
     }
 
+    [HttpPost("import")]
+    public Task<ImportResult> Import(ImportRequest request) => links.ImportAsync(request.Links!);
+
     [HttpPost("delete")]
     public async Task<IActionResult> DeleteMany(DeleteLinksRequest request)
     {

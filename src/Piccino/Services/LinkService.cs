@@ -61,6 +61,29 @@ public class LinkService(PiccinoDbContext db)
         return (await SaveAsync(link, request), link);
     }
 
+    public async Task<ImportResult> ImportAsync(LinkRequest[] requests)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync();
+        var knownUrls = await db.ShortLinks.Select(l => l.TargetUrl).ToHashSetAsync();
+        var added = 0;
+
+        foreach (var request in requests.Where(r => knownUrls.Add(r.TargetUrl!)))
+        {
+            db.ShortLinks.Add(new()
+            {
+                Code = await GenerateCodeAsync(request.TargetUrl!),
+                TargetUrl = request.TargetUrl!,
+                Title = request.Title ?? new Uri(request.TargetUrl!).Host,
+                CreatedAt = DateTime.UtcNow
+            });
+            await db.SaveChangesAsync();
+            added++;
+        }
+
+        await transaction.CommitAsync();
+        return new(added, requests.Length - added);
+    }
+
     public Task<SaveResult> UpdateAsync(ShortLink link, LinkRequest request) => SaveAsync(link, request);
 
     public Task DeleteAsync(ShortLink link) => db.ShortLinks.Where(l => l.Id == link.Id).ExecuteDeleteAsync();
