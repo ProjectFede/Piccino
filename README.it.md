@@ -82,6 +82,10 @@ Per spegnerlo premi `Ctrl+C` nel terminale. Il database si crea da solo al primo
 - **Icona sul desktop** e **avvio con Windows** facoltativo (solo Windows).
 - **Tema chiaro e scuro**, con una pagina che si adatta alla finestra.
 
+I gruppi tengono insieme i link che apri nello stesso momento. Lo stesso link può stare in più gruppi:
+
+![Tre gruppi con i loro link: morning, redesign e study](assets/groups.png)
+
 ## Scelte tecniche
 
 ASP.NET Core con controller, Entity Framework Core con SQLite, xUnit. Il frontend è in HTML, CSS e JavaScript, senza framework e senza passaggi di build.
