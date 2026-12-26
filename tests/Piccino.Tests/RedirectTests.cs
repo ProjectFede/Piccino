@@ -69,4 +69,18 @@ public class RedirectTests : ApiTest
         Assert.Equal(20, link.DailyClicks.Sum(c => c.Count));
         Assert.False(link.IsActive);
     }
+
+    [Fact]
+    public async Task Opens_the_page_with_the_missing_name()
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/gym");
+        request.Headers.Accept.ParseAdd("text/html,application/xhtml+xml,*/*;q=0.8");
+
+        var response = await Client.SendAsync(request);
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Equal("/#new=gym", response.Headers.Location?.OriginalString);
+        Assert.True(response.Headers.CacheControl?.NoStore);
+        Assert.Empty(await GetCodesAsync());
+    }
 }

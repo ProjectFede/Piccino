@@ -29,9 +29,11 @@ public class RedirectController(LinkService links, GroupService groups) : Contro
             return Redirect($"/#group={group.Id}");
         }
 
-        return Problem(
-            statusCode: StatusCodes.Status404NotFound,
-            title: "Link not found",
-            detail: $"/{code} does not exist.");
+        return Request.Headers.Accept.ToString().Contains("text/html")
+            ? Redirect($"/#new={code}")
+            : Problem(
+                statusCode: StatusCodes.Status404NotFound,
+                title: "Link not found",
+                detail: $"/{code} does not exist.");
     }
 }
