@@ -14,7 +14,8 @@ if (Directory.Exists(Path.Combine(AppContext.BaseDirectory, "wwwroot")))
 var builder = WebApplication.CreateBuilder(args);
 
 var databasePath = builder.Configuration["DatabasePath"] ?? Path.Combine(
-    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Piccino", "piccino.db");
+    Environment.GetFolderPath(
+        Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.Create), "Piccino", "piccino.db");
 var connectionString = new SqliteConnectionStringBuilder { DataSource = databasePath }.ToString();
 
 builder.Services.AddControllers()
