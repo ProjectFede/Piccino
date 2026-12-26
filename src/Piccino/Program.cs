@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Data.Sqlite;
@@ -15,7 +14,8 @@ if (Directory.Exists(Path.Combine(AppContext.BaseDirectory, "wwwroot")))
 var builder = WebApplication.CreateBuilder(args);
 
 var databasePath = builder.Configuration["DatabasePath"] ?? Path.Combine(
-    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Piccino", "piccino.db");
+    Environment.GetFolderPath(
+        Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.Create), "Piccino", "piccino.db");
 var connectionString = new SqliteConnectionStringBuilder { DataSource = databasePath }.ToString();
 
 builder.Services.AddControllers()
@@ -25,7 +25,10 @@ builder.Services.AddOpenApi();
 builder.Services.AddDbContext<PiccinoDbContext>(options => options.UseSqlite(connectionString));
 builder.Services.AddScoped<LinkService>();
 builder.Services.AddScoped<TagService>();
-builder.Services.AddSingleton<DesktopShortcut>();
+builder.Services.AddScoped<GroupService>();
+builder.Services.AddScoped<BackupService>();
+builder.Services.AddSingleton<Shortcuts>();
+builder.Services.AddSingleton<Browser>();
 
 var app = builder.Build();
 
@@ -52,6 +55,8 @@ app.UseStaticFiles(new StaticFileOptions
 app.MapControllers();
 
 var openBrowser = app.Configuration.GetValue<bool>("OpenBrowser");
+var url = app.Configuration["Urls"]!;
+var browser = app.Services.GetRequiredService<Browser>();
 
 try
 {
@@ -59,16 +64,14 @@ try
 }
 catch (IOException) when (openBrowser)
 {
-    OpenPage();
+    browser.OpenWindow(url);
     return;
 }
 
 if (openBrowser)
 {
     Console.WriteLine("Piccino is running. Close this window to stop it.");
-    OpenPage();
+    browser.OpenWindow(url);
 }
 
 app.WaitForShutdown();
-
-void OpenPage() => Process.Start(new ProcessStartInfo(app.Configuration["Urls"]!) { UseShellExecute = true });

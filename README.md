@@ -34,9 +34,14 @@ You can also:
 ### Windows app
 
 1. Download the zip from the [latest release](https://github.com/ProjectFede/Piccino/releases/latest) and extract it.
-2. Open `Piccino.exe`: the page opens in your browser. You don't need to install .NET.
+2. Open `Piccino.exe`: Piccino opens in its own window, using Edge or Chrome. You don't need to install .NET.
 
-Close the Piccino window to stop it. The app is not signed, so Windows may show a warning the first time.
+Short names keep working after you close the window. To stop Piccino, use the power button at the top. The app is not signed, so Windows may show a warning the first time.
+
+### Linux app
+
+1. Download the `.tar.gz` file from the [latest release](https://github.com/ProjectFede/Piccino/releases/latest) and extract it.
+2. Run `./Piccino` in its folder: the page opens in your browser. You don't need to install .NET.
 
 ### From source
 
@@ -61,14 +66,18 @@ Press `Ctrl+C` in the terminal to stop it. The database is created automatically
 
 ## Features
 
-- **Short names** chosen by you or taken from the site: `github.com` becomes `/github`.
+- **Short names** chosen by you or taken from the site: `github.com` becomes `/github`. Type one that doesn't exist and Piccino offers to create it.
+- **Groups** that open several links together: `/morning` opens your mail, calendar and tickets.
+- **Quick search**: type a few letters and press Enter to open the first result.
+- **Most used links** always at the top, and a summary of the ones you never open.
 - **Statistics** with the clicks of the last 30 days.
 - **Expiry date and click limit**, only on the links you want.
 - **Colored tags**, search, filters and sorting.
 - **Multiple selection** to delete several links or change their tag at once.
-- **QR code** with the original address, to scan with your phone.
-- **Bookmarks bar button** that saves the page you are viewing.
-- **Desktop icon** (Windows only).
+- **QR code** with the original address, to scan with your phone or download as an image.
+- **Import from your browser** and a bookmarks bar button that saves the page you are viewing.
+- **Backup** in a single file. Restoring it adds what is missing and never overwrites your links.
+- **Desktop icon** and optional **start with Windows** (Windows only).
 - **Light and dark theme**, on a page that adapts to the window.
 
 ## Technical choices
@@ -78,7 +87,7 @@ ASP.NET Core with controllers, Entity Framework Core with SQLite, xUnit. The fro
 - **Clicks counted in the database.** Counter and limit are checked in a single atomic update: two clicks at the same moment are both counted, and the limit is never exceeded.
 - **Unique names guaranteed by the database.** A case-insensitive unique index blocks duplicates even when two requests arrive together.
 - **302 redirects without caching.** Every visit goes through Piccino, so it is counted. A missing link returns 404, an expired one 410.
-- **All-or-nothing bulk operations.** If one of the selected links no longer exists, nothing changes.
+- **All-or-nothing bulk operations.** If one of the selected links no longer exists, or a backup is not valid, nothing changes.
 - **Only `http` and `https` addresses.** What you enter never becomes HTML in the page.
 - **Tests on real SQLite**, not on a simulated database, including concurrent requests.
 

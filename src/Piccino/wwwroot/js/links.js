@@ -39,6 +39,48 @@ function names(link) {
     : { title: link.title, url };
 }
 
+const recentClicks = link => sum(lastDays(link, chartDays));
+
+export function mostUsed(links, count) {
+  return links
+    .filter(link => link.isActive && recentClicks(link) > 0)
+    .sort((a, b) => recentClicks(b) - recentClicks(a) || b.clickCount - a.clickCount)
+    .slice(0, count);
+}
+
+export function quickLink(link) {
+  return element('a', {
+    class: `code ${link.tag?.color ?? ''}`,
+    href: `/${link.code}`,
+    target: '_blank',
+    rel: 'noreferrer',
+    title: names(link).title,
+    'data-key': `quick-${link.id}`
+  }, `/${link.code}`);
+}
+
+export function summary(links, onSelect) {
+  const row = (link, value) => element('li', {},
+    element('button', { type: 'button', onclick: () => onSelect(link) },
+      element('strong', {}, `/${link.code}`),
+      element('span', { class: 'muted' }, names(link).title),
+      value && element('span', {}, value)));
+  const total = (label, value) => element('div', {}, element('dt', { class: 'muted' }, label), element('dd', {}, value.toLocaleString('en-GB')));
+  const none = text => [element('li', { class: 'muted' }, text)];
+  const used = mostUsed(links, 5);
+  const unused = links.filter(link => link.clickCount === 0);
+
+  return {
+    totals: [
+      total('Links', links.length),
+      total('Clicks in 30 days', links.reduce((count, link) => count + recentClicks(link), 0)),
+      total('All clicks', links.reduce((count, link) => count + link.clickCount, 0))
+    ],
+    used: used.length ? used.map(link => row(link, clicks(recentClicks(link)))) : none('No clicks in this period yet.'),
+    unused: unused.length ? unused.map(link => row(link, null)) : none('You have opened every link at least once.')
+  };
+}
+
 export function sparklineScale(links) {
   return Math.max(1, ...links.flatMap(link => lastDays(link, sparklineDays).map(day => day.count)));
 }

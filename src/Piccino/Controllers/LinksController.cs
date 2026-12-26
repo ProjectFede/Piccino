@@ -46,6 +46,9 @@ public class LinksController(LinkService links) : ControllerBase
             : SaveError(result, link.Code);
     }
 
+    [HttpPost("import")]
+    public Task<ImportResult> Import(ImportRequest request) => links.ImportAsync(request.Links!);
+
     [HttpPost("delete")]
     public async Task<IActionResult> DeleteMany(DeleteLinksRequest request)
     {
@@ -99,6 +102,6 @@ public class LinksController(LinkService links) : ControllerBase
         _ => Problem(
             statusCode: StatusCodes.Status409Conflict,
             title: "Name already in use",
-            detail: $"/{code} is already in use. Choose another name or edit the existing link.")
+            detail: $"/{code} is already in use. Choose another name or edit the existing one.")
     };
 }

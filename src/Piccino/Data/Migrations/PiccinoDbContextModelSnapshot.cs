@@ -17,6 +17,21 @@ namespace Piccino.Data.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.16");
 
+            modelBuilder.Entity("GroupLinks", b =>
+                {
+                    b.Property<int>("LinkGroupId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("LinksId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("LinkGroupId", "LinksId");
+
+                    b.HasIndex("LinksId");
+
+                    b.ToTable("GroupLinks");
+                });
+
             modelBuilder.Entity("Piccino.Models.DailyClicks", b =>
                 {
                     b.Property<int>("ShortLinkId")
@@ -31,6 +46,26 @@ namespace Piccino.Data.Migrations
                     b.HasKey("ShortLinkId", "Date");
 
                     b.ToTable("DailyClicks");
+                });
+
+            modelBuilder.Entity("Piccino.Models.LinkGroup", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("TEXT")
+                        .UseCollation("NOCASE");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("Groups");
                 });
 
             modelBuilder.Entity("Piccino.Models.ShortLink", b =>
@@ -103,6 +138,21 @@ namespace Piccino.Data.Migrations
                         .IsUnique();
 
                     b.ToTable("Tags");
+                });
+
+            modelBuilder.Entity("GroupLinks", b =>
+                {
+                    b.HasOne("Piccino.Models.LinkGroup", null)
+                        .WithMany()
+                        .HasForeignKey("LinkGroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Piccino.Models.ShortLink", null)
+                        .WithMany()
+                        .HasForeignKey("LinksId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Piccino.Models.DailyClicks", b =>

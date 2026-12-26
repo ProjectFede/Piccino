@@ -5,17 +5,17 @@ namespace Piccino.Controllers;
 
 [ApiController]
 [Route("api/shortcut")]
-public class ShortcutController(DesktopShortcut shortcut) : ControllerBase
+public class ShortcutController(Shortcuts shortcuts) : ControllerBase
 {
     [HttpGet]
-    public bool CanCreate() => shortcut.CanCreate;
+    public bool CanCreate() => shortcuts.IsSupported && !shortcuts.IsOnDesktop;
 
     [HttpPut]
     public IActionResult Create()
     {
-        if (OperatingSystem.IsWindows() && shortcut.CanCreate)
+        if (OperatingSystem.IsWindows() && CanCreate())
         {
-            shortcut.Create();
+            shortcuts.AddToDesktop();
         }
 
         return NoContent();
