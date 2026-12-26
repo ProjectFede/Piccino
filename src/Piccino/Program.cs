@@ -25,7 +25,7 @@ builder.Services.AddOpenApi();
 builder.Services.AddDbContext<PiccinoDbContext>(options => options.UseSqlite(connectionString));
 builder.Services.AddScoped<LinkService>();
 builder.Services.AddScoped<TagService>();
-builder.Services.AddSingleton<DesktopShortcut>();
+builder.Services.AddSingleton<Shortcuts>();
 builder.Services.AddSingleton<Browser>();
 
 var app = builder.Build();
